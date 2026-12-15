@@ -18,6 +18,7 @@ import {
   ArrowRight,
 } from 'lucide-vue-next'
 import FlashSaleSection from '../../components/layout/FlashSaleSection.vue'
+import TopSaleSection from '../../components/layout/TopSaleSection.vue'
 
 
 const banners = [
@@ -260,6 +261,7 @@ const quickActions = [
 
       <FlashSaleSection />
 
+      <TopSaleSection />
     </main>
 
     <!-- Footer -->

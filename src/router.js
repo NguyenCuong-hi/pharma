@@ -6,6 +6,12 @@ const routes = [
     name: 'Home',
     component: () => import('@/pages/public/HomePage.vue'),
   },
+
+  {
+    path: '/detail',
+    name: 'Product',
+    component: () => import('@/pages/public/ProductDetails.vue'),
+  },
   {
     path: '/setup',
     name: 'Setup',
