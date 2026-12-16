@@ -8,60 +8,59 @@ const routes = [
   },
 
   {
-    path: '/detail',
+    path: '/product-list',
     name: 'Product',
+    component: () => import('@/pages/public/ProductList.vue'),
+  },
+
+  {
+    path: '/detail',
+    name: 'detail',
     component: () => import('@/pages/public/ProductDetails.vue'),
   },
+
   {
-    path: '/setup',
-    name: 'Setup',
-    component: () => import('@/pages/Dashboard.vue'),
+    path: '/article',
+    name: 'article',
+    component: () => import('@/pages/public/ArticlePage.vue'),
   },
+
   {
-    path: '/workspace',
-    name: 'Workspace',
-    component: () => import('@/pages/Dashboard.vue'),
+    path: '/article-detail',
+    name: 'article-detail',
+    component: () => import('@/pages/public/ArticlePage.vue'),
   },
+  
   {
-    path: '/dashboard',
-    name: 'Dashboard',
-    component: () => import('@/pages/Dashboard.vue'),
-  },
-  {
-    path: '/hrm',
-    name: 'HRM',
-    component: () => import('@/pages/Employees.vue'),
-  },
-  {
-    path: '/employees',
-    name: 'Employees',
-    component: () => import('@/pages/Employees.vue'),
-  },
-  {
-    path: '/leaves',
-    name: 'Leaves & Attendance',
-    component: () => import('@/pages/Leaves.vue'),
-  },
-  {
-    path: '/payroll',
-    name: 'Payroll',
-    component: () => import('@/pages/Payroll.vue'),
-  },
-  {
-    path: '/recruitment',
-    name: 'Recruitment',
-    component: () => import('@/pages/Recruitment.vue'),
-  },
-  {
-    path: '/settings',
-    name: 'Settings',
-    component: () => import('@/pages/Settings.vue'),
-  },
+        path: '/admin/product', // Tự động nối thành /admin/product (không có dấu / ở đầu)
+        meta: { layout: 'admin' },
+        name: 'admin-product',
+        component: () => import('@/pages/Dashboard.vue'),
+      },
+      {
+        path: '/admin/article',
+        name: 'admin-article',
+        meta: { layout: 'admin' },
+        component: () => import('@/pages/Article.vue'),
+      },
+      {
+        path: '/admin/users',
+        name: 'admin-users',
+        meta: { layout: 'admin' },
+        component: () => import('@/pages/Leaves.vue'),
+      },
+      {
+        path: '/admin/orders',
+        name: 'admin-orders',
+        meta: { layout: 'admin' },
+        component: () => import('@/pages/Orders.vue'),
+      },
 ]
 
 // Support both standalone Vite dev mode (/) and Frappe production (/frontend)
 const historyBase =
-  typeof window !== 'undefined' && window.location.pathname.startsWith('/frontend')
+  typeof window !== 'undefined' &&
+  window.location.pathname.startsWith('/frontend')
     ? '/frontend'
     : '/'
 
