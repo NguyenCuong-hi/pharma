@@ -5,7 +5,8 @@ import AppFooter from '../../components/layout/AppFooter.vue'
 import AppTopBarHomePage from '../../components/layout/AppTopBarHomePage.vue'
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/vue'
 import ProductCard from '../../components/layout/ProductCard.vue'
-
+import { useRouter } from 'vue-router'
+const router = useRouter();
 // --- DỮ LIỆU MOCKUP CHO TRANG CHI TIẾT SẢN PHẨM ---
 const breadcrumbs = ref([
   { label: 'Trang chủ', to: '/' },
@@ -97,6 +98,7 @@ const formatPrice = (value) => {
 
 const onSelectProduct = (product) => {
   console.log('Clicked:', product);
+  router.push('/san-pham/chi-tiet')
 };
 </script>
 

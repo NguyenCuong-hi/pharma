@@ -26,7 +26,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
       <!-- CỘT TRÁI (Chiếm 7/12 cột trên màn hình lớn) -->
       <article class="lg:col-span-7 group">
-        <a :href="`/bai-viet/${mainArticle.slug}`" class="block">
+        <a :href="`/bai-viet/chi-tiet`" class="block">
           <div class="overflow-hidden rounded-2xl mb-4 bg-gray-100 aspect-[16/10]">
             <img
               :src="mainArticle.image"
@@ -47,7 +47,7 @@
           :key="item.id"
           class="group"
         >
-          <a :href="`/bai-viet/${item.slug}`" class="flex items-start gap-3.5">
+          <a :href="`/bai-viet/chi-tiet`" class="flex items-start gap-3.5">
             <!-- Ảnh thumbnail nhỏ bo góc -->
             <div class="w-28 sm:w-32 aspect-[16/10] shrink-0 overflow-hidden rounded-xl bg-gray-100">
               <img
@@ -84,6 +84,7 @@ import {
   Plus,
   ChevronsDown,
 } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
 
 const props = defineProps({
   product: {
@@ -91,6 +92,8 @@ const props = defineProps({
     required: true,
   },
 });
+
+const router = useRouter();
 
 const emit = defineEmits([
   'add-to-cart',
@@ -122,7 +125,7 @@ const activeCategory = ref('')
 // Bài viết chính nổi bật bên trái
 const mainArticle = ref({
   title: 'Bé trai mắc bệnh giun phổi chuột, bệnh lây từ đâu và cách phòng ngừa?',
-  image: 'https://placehold.co', // Thay bằng link ảnh của bạn
+  image: 'https://cdn.nhathuoclongchau.com.vn/unsafe/835x470/filters:format(webp)/lua_dao_adf7bc75d4.png', // Thay bằng link ảnh của bạn
   slug: 'be-trai-mac-benh-giun-phoi-chuot'
 })
 
@@ -131,25 +134,25 @@ const sideArticles = ref([
   {
     id: 1,
     title: 'Rách âm đạo khi sinh con là gì? Nguyên nhân, cách xử trí và chăm sóc',
-    image: 'https://placehold.co',
+    image: 'https://cdn.nhathuoclongchau.com.vn/unsafe/228x129/filters:format(webp)/11_bece4f266b.png',
     slug: 'rach-am-dao-khi-sinh-con'
   },
   {
     id: 2,
     title: 'Ăn yến mạch hay gạo lứt tốt hơn cho người tiểu đường? Cách chọn và sử dụng',
-    image: 'https://placehold.co',
+    image: 'https://cdn.nhathuoclongchau.com.vn/unsafe/228x129/filters:format(webp)/thumb_af1fba232d.png',
     slug: 'an-yen-mach-hay-gao-lut'
   },
   {
     id: 3,
     title: 'Triệu chứng của tiểu đường tuýp 2: Dấu hiệu nhận biết, đối tượng nguy cơ và cách chẩn đoán',
-    image: 'https://placehold.co',
+    image: 'https://cdn.nhathuoclongchau.com.vn/unsafe/228x129/filters:format(webp)/1920x1080_3_6f89b3842f.png',
     slug: 'trieu-chung-tieu-duong-tuyp-2'
   },
   {
     id: 4,
     title: 'Điều trị sỏi mật như thế nào? Khi nào cần phẫu thuật và cách theo dõi hồi phục',
-    image: 'https://placehold.co',
+    image: 'https://cdn.nhathuoclongchau.com.vn/unsafe/1920x0/filters:quality(90):format(webp)/D_H1_Desktop_1200x367_36daee7e3a.png',
     slug: 'dieu-tri-soi-mat-nhu-the-nao'
   },
   {

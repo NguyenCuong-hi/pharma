@@ -29,7 +29,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pb-6 border-b border-gray-100">
       <!-- Bài viết 1 (Có ảnh bên trái + Nội dung bên phải) -->
       <article class="lg:col-span-2 flex flex-col sm:flex-row gap-5 group">
-        <a :href="`/bai-viet/${featuredArticles[0].slug}`" class="sm:w-1/2 shrink-0 overflow-hidden rounded-xl">
+        <a :href="`/bai-viet/chi-tiet`" class="sm:w-1/2 shrink-0 overflow-hidden rounded-xl">
           <img :src="featuredArticles[0].image" :alt="featuredArticles[0].title"
             class="w-full h-48 sm:h-52 object-cover group-hover:scale-105 transition-transform duration-300" />
         </a>

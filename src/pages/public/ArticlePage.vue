@@ -7,6 +7,7 @@ import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/vue'
 import ProductCard from '../../components/layout/ProductCard.vue'
 import ArticleBodySection from '../../components/layout/ArticleBodySection.vue'
 import ArticleHeadSection from '../../components/layout/ArticleHeadSection.vue'
+import { useRouter } from 'vue-router'
 
 // --- DỮ LIỆU MOCKUP CHO TRANG CHI TIẾT SẢN PHẨM ---
 const breadcrumbs = ref([
@@ -22,6 +23,8 @@ const selectedCategories = ref(['Tất cả']);
 const selectedTargets = ref(['Tất cả']);
 const selectedPrice = ref('');
 const activeSort = ref('bestseller');
+
+const router = useRouter();
 
 const open = ref(true)
 

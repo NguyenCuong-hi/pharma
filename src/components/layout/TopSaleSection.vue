@@ -7,7 +7,8 @@
 
       <div
         class="relative pt-12 pb-6 px-4 md:px-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-500 via-blue-700 to-blue-900 rounded-2xl">
-        <div class="absolute -top-1.5 left-1/2 -translate-x-1/2 flex items-center justify-center w-[280px] sm:w-[340px]">
+        <div
+          class="absolute -top-1.5 left-1/2 -translate-x-1/2 flex items-center justify-center w-[280px] sm:w-[340px]">
           <img
             src="https://cdn.nhathuoclongchau.com.vn/unsafe/640x0/filters:quality(90):format(webp)/Tag_f5e656f4db.png"
             alt="Sản phẩm bán chạy" class="w-full h-auto object-contain select-none pointer-events-none" />
@@ -23,12 +24,11 @@
               nextEl: '.custom-next-btn',
               prevEl: '.custom-prev-btn',
             }" :breakpoints="{
-                              640: { slidesPerView: 3, spaceBetween: 16 },
-                              768: { slidesPerView: 4, spaceBetween: 16 },
-                              1024: { slidesPerView: 6, spaceBetween: 16 },
-                            }" 
-              class="pb-2 ">
-              <SwiperSlide v-for="product in products" :key="product.id" class ="!h-auto" >
+              640: { slidesPerView: 3, spaceBetween: 16 },
+              768: { slidesPerView: 4, spaceBetween: 16 },
+              1024: { slidesPerView: 6, spaceBetween: 16 },
+            }" class="pb-2 ">
+              <SwiperSlide v-for="product in products" :key="product.id" class="!h-auto">
                 <ProductCard :product="product" badge-text="Chọn mua" @click="onSelectProduct" />
               </SwiperSlide>
             </Swiper>
@@ -59,6 +59,8 @@ import { Flame, ChevronRight, ChevronLeft } from 'lucide-vue-next';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import ProductCard from './ProductCard.vue';
+import { useRouter } from 'vue-router';
+const router = useRouter();
 
 // 1. Dữ liệu Khung giờ Flash Sale
 const activeSlot = ref(0);
@@ -204,5 +206,6 @@ const item = {
 
 const onSelectProduct = (product) => {
   console.log('Clicked:', product);
+  router.push('/san-pham/chi-tiet')
 };
 </script>
