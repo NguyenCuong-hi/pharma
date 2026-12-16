@@ -76,9 +76,9 @@ const handleOpenGallery = (images) => {
     <AppTopBarHomePage />
 
     <!-- Nội dung chính -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-6 space-y-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 space-y-6">
       <!-- Đường dẫn Breadcrumb -->
-      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs md:text-sm text-gray-500">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs md:text-sm text-gray-500 my-4">
         <template v-for="(item, index) in breadcrumbs" :key="index">
           <a
             :href="item.to"
