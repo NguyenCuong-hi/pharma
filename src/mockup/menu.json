@@ -1,60 +1,64 @@
 [
     {
-        "name": "Setup",
-        "to": "/setup",
-        "icon": "sliders",
+        "name": "Danh mục sản phẩm",
+        "icon": "grid",
         "hasChildren": true,
         "items": [
             {
-                "name": "Setup",
-                "route": "/setup",
+                "name": "Quản lý sản phẩm",
+                "route": "/admin/product",
                 "icon": "sliders"
-
             },
             {
-                "name": "Workspace",
-                "route": "/workspace",
-                "icon": "grid"
-            },
-            { 
-                "name": "Organization", 
-                "to": "/employees?tab=org", 
+                "name": "Cài đặt",
+                "to": "/admin/setting",
                 "icon": "grid"
             }
         ]
     },
     {
-        "name": "HRM",
-        "to": "/hrm",
-        "icon": "users",
+        "name": "Quản lý bài đăng",
+        "icon": "grid",
         "hasChildren": true,
         "items": [
             {
-                "name": "Organization", 
-                "to": "/employees?tab=org", 
+                "name": "Bài viết",
+                "to": "/admin/article",
                 "icon": "grid"
             },
             {
-                "name": "Employees", 
-                "to": "/employees?tab=emp", 
+                "name": "Nhân sự",
+                "to": "/admin/users",
                 "icon": "grid"
             },
             {
-                "name": "Departments", 
-                "to": "/employees?tab=dep", 
+                "name": "Nghỉ việc",
+                "to": "/admin/leaves",
                 "icon": "grid"
             },
             {
-                "name": "Recruitment", 
-                "to": "/recruitment", 
+                "name": "Tuyển dụng",
+                "to": "/admin/recruiment",
                 "icon": "grid"
             },
             {
-                "name": "Payroll", 
-                "to": "/payroll", 
+                "name": "Quản lý lương",
+                "to": "/admin/payroll",
                 "icon": "grid"
             }
         ]
+    },
+    {
+        "name": "Quản lý đơn hàng",
+        "icon": "grid",
+        "hasChildren": true,
+        "items": [
+            {
+                "name": "Đơn hàng",
+                "to": "/admin/orders",
+                "icon": "grid"
+            }
+           
+        ]
     }
-            
 ]

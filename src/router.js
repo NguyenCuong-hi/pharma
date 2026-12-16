@@ -8,59 +8,86 @@ const routes = [
   },
 
   {
-    path: '/product-list',
+    path: '/san-pham',
     name: 'Product',
     component: () => import('@/pages/public/ProductList.vue'),
   },
 
   {
-    path: '/detail',
+    path: '/san-pham/chi-tiet',
     name: 'detail',
     component: () => import('@/pages/public/ProductDetails.vue'),
   },
 
   {
-    path: '/article',
+    path: '/bai-viet',
     name: 'article',
     component: () => import('@/pages/public/ArticlePage.vue'),
   },
 
   {
-    path: '/article-detail',
+    path: '/bai-viet/chi-tiet',
     name: 'article-detail',
-    component: () => import('@/pages/public/ArticlePage.vue'),
+    component: () => import('@/pages/public/ArticleDetailPage.vue'),
   },
-  
+
   {
-        path: '/admin/product', // Tự động nối thành /admin/product (không có dấu / ở đầu)
-        meta: { layout: 'admin' },
-        name: 'admin-product',
-        component: () => import('@/pages/Dashboard.vue'),
-      },
-      {
-        path: '/admin/article',
-        name: 'admin-article',
-        meta: { layout: 'admin' },
-        component: () => import('@/pages/Article.vue'),
-      },
-      {
-        path: '/admin/users',
-        name: 'admin-users',
-        meta: { layout: 'admin' },
-        component: () => import('@/pages/Leaves.vue'),
-      },
-      {
-        path: '/admin/orders',
-        name: 'admin-orders',
-        meta: { layout: 'admin' },
-        component: () => import('@/pages/Orders.vue'),
-      },
+    path: '/admin/product',
+    meta: { layout: 'admin' },
+    name: 'Quản lý sản phẩm',
+    component: () => import('@/pages/Dashboard.vue'),
+  },
+  {
+    path: '/admin/article',
+    name: 'Quản lý bài đăng',
+    meta: { layout: 'admin' },
+    component: () => import('@/pages/Article.vue'),
+  },
+  {
+    path: '/admin/users',
+    name: 'Quản lý người dùng',
+    meta: { layout: 'admin' },
+    component: () => import('@/pages/Employees.vue'),
+  },
+    {
+    path: '/admin/leaves',
+    name: 'Quản lý nghỉ việc',
+    meta: { layout: 'admin' },
+    component: () => import('@/pages/Leaves.vue'),
+  },
+
+  {
+    path: '/admin/payroll',
+    name: 'Quản lý lương',
+    meta: { layout: 'admin' },
+    component: () => import('@/pages/Payroll.vue'),
+  },
+
+  {
+    path: '/admin/recruiment',
+    name: 'Quản lý tuyển dụng',
+    meta: { layout: 'admin' },
+    component: () => import('@/pages/Recruitment.vue'),
+  },
+  {
+    path: '/admin/orders',
+    name: 'Quản lý đơn hàng',
+    meta: { layout: 'admin' },
+    component: () => import('@/pages/Orders.vue'),
+  },
+
+  {
+    path: '/admin/setting',
+    name: 'Cấu hình cài đặt',
+    meta: { layout: 'admin' },
+    component: () => import('@/pages/Settings.vue'),
+  },
 ]
 
 // Support both standalone Vite dev mode (/) and Frappe production (/frontend)
 const historyBase =
   typeof window !== 'undefined' &&
-  window.location.pathname.startsWith('/frontend')
+    window.location.pathname.startsWith('/frontend')
     ? '/frontend'
     : '/'
 
