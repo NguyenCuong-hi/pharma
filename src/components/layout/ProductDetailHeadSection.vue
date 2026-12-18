@@ -1,3 +1,91 @@
+
+<script setup>
+import { ref, computed, watch } from 'vue';
+import { Button } from 'frappe-ui';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Images,
+  RefreshCw,
+  ShieldCheck,
+  Truck,
+  Star,
+  Check,
+  Minus,
+  Plus,
+  ChevronsDown,
+} from 'lucide-vue-next';
+
+const props = defineProps({
+  product: {
+    type: Object,
+    required: true,
+  },
+});
+
+const emit = defineEmits([
+  'add-to-cart',
+  'find-pharmacy',
+  'open-gallery',
+  'filter-brand',
+  'view-certificate',
+  'view-ingredients',
+  'view-all-info',
+  'scroll-to-reviews',
+  'scroll-to-comments',
+]);
+
+// Quản lý danh sách ảnh & ảnh đang xem
+const activeIndex = ref(0);
+
+const images = computed(() => {
+  if (props.product.images?.length) return props.product.images;
+  return props.product.image ? [props.product.image] : [];
+});
+
+const displayedThumbnails = computed(() => images.value.slice(0, 4));
+
+const activeImage = computed(() => images.value[activeIndex.value] || '');
+
+const prevImage = () => {
+  activeIndex.value = activeIndex.value > 0 ? activeIndex.value - 1 : images.value.length - 1;
+};
+
+const nextImage = () => {
+  activeIndex.value = activeIndex.value < images.value.length - 1 ? activeIndex.value + 1 : 0;
+};
+
+// Quản lý đơn vị tính & số lượng
+const units = computed(() => {
+  if (props.product.units?.length) return props?.product?.units;
+  return props.product.unit ? [{ name: props.product.unit, price: props.product.salePrice }] : [];
+});
+
+const selectedUnit = ref(units.value[0]?.name || '');
+const quantity = ref(1);
+
+watch(
+  () => props.product,
+  () => {
+    activeIndex.value = 0;
+    selectedUnit.value = units.value[0]?.name || '';
+    quantity.value = 1;
+  }
+);
+
+const selectedUnitObj = computed(() =>
+  units.value.find((u) => u.name === selectedUnit.value)
+);
+
+const handleAddToCart = () => {
+  emit('add-to-cart', {
+    product: props.product,
+    unit: selectedUnit.value,
+    quantity: quantity.value,
+  });
+};
+</script>
+
 <template>
   <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6">
     <!-- Bố cục 2 cột (Trái: Hình ảnh | Phải: Thông tin & Mua hàng) -->
@@ -294,89 +382,4 @@
   </div>
 </template>
 
-<script setup>
-import { ref, computed, watch } from 'vue';
-import { Button } from 'frappe-ui';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Images,
-  RefreshCw,
-  ShieldCheck,
-  Truck,
-  Star,
-  Check,
-  Minus,
-  Plus,
-  ChevronsDown,
-} from 'lucide-vue-next';
 
-const props = defineProps({
-  product: {
-    type: Object,
-    required: true,
-  },
-});
-
-const emit = defineEmits([
-  'add-to-cart',
-  'find-pharmacy',
-  'open-gallery',
-  'filter-brand',
-  'view-certificate',
-  'view-ingredients',
-  'view-all-info',
-  'scroll-to-reviews',
-  'scroll-to-comments',
-]);
-
-// Quản lý danh sách ảnh & ảnh đang xem
-const activeIndex = ref(0);
-
-const images = computed(() => {
-  if (props.product.images?.length) return props.product.images;
-  return props.product.image ? [props.product.image] : [];
-});
-
-const displayedThumbnails = computed(() => images.value.slice(0, 4));
-
-const activeImage = computed(() => images.value[activeIndex.value] || '');
-
-const prevImage = () => {
-  activeIndex.value = activeIndex.value > 0 ? activeIndex.value - 1 : images.value.length - 1;
-};
-
-const nextImage = () => {
-  activeIndex.value = activeIndex.value < images.value.length - 1 ? activeIndex.value + 1 : 0;
-};
-
-// Quản lý đơn vị tính & số lượng
-const units = computed(() => {
-  if (props.product.units?.length) return props?.product?.units;
-  return props.product.unit ? [{ name: props.product.unit, price: props.product.salePrice }] : [];
-});
-
-const selectedUnit = ref(units.value[0]?.name || '');
-const quantity = ref(1);
-
-watch(
-  () => props.product,
-  () => {
-    activeIndex.value = 0;
-    selectedUnit.value = units.value[0]?.name || '';
-    quantity.value = 1;
-  }
-);
-
-const selectedUnitObj = computed(() =>
-  units.value.find((u) => u.name === selectedUnit.value)
-);
-
-const handleAddToCart = () => {
-  emit('add-to-cart', {
-    product: props.product,
-    unit: selectedUnit.value,
-    quantity: quantity.value,
-  });
-};
-</script>

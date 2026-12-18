@@ -1,54 +1,3 @@
-<template>
-  <div class="max-w mt-2 p-2 font-sans">
-
-    <div
-      class="rounded-2xl overflow-hidden shadow-xl border-2 border-blue-600 bg-gradient-to-b from-blue-600 via-blue-700 to-blue-800">
-
-
-      <div
-        class="relative pt-12 pb-6 px-4 md:px-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-500 via-blue-700 to-blue-900 rounded-2xl">
-        <div
-          class="absolute -top-1.5 left-1/2 -translate-x-1/2 flex items-center justify-center w-[280px] sm:w-[340px]">
-          <img
-            src="https://cdn.nhathuoclongchau.com.vn/unsafe/640x0/filters:quality(90):format(webp)/Tag_f5e656f4db.png"
-            alt="Sản phẩm bán chạy" class="w-full h-auto object-contain select-none pointer-events-none" />
-          <span
-            class="absolute inset-0 flex items-center justify-center pb-1 text-white font-bold text-sm sm:text-base uppercase tracking-wide whitespace-nowrap drop-shadow-sm">
-            Sản phẩm bán chạy
-          </span>
-        </div>
-
-        <div>
-          <div class="relative group h-auto">
-            <Swiper :modules="[Navigation]" :slides-per-view="2" :space-between="12" :navigation="{
-              nextEl: '.custom-next-btn',
-              prevEl: '.custom-prev-btn',
-            }" :breakpoints="{
-              640: { slidesPerView: 3, spaceBetween: 16 },
-              768: { slidesPerView: 4, spaceBetween: 16 },
-              1024: { slidesPerView: 6, spaceBetween: 16 },
-            }" class="pb-2 ">
-              <SwiperSlide v-for="product in products" :key="product.id" class="!h-auto">
-                <ProductCard :product="product" badge-text="Chọn mua" @click="onSelectProduct" />
-              </SwiperSlide>
-            </Swiper>
-
-            <button
-              class="custom-prev-btn absolute -left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 bg-white rounded-full shadow-md border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-blue-600 hover:text-white transition disabled:opacity-0">
-              <ChevronLeft class="w-5 h-5" />
-            </button>
-            <button
-              class="custom-next-btn absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 bg-white rounded-full shadow-md border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-blue-600 hover:text-white transition disabled:opacity-0">
-              <ChevronRight class="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</template>
-
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import { Swiper, SwiperSlide } from 'swiper/vue';
@@ -209,3 +158,54 @@ const onSelectProduct = (product) => {
   router.push('/san-pham/chi-tiet')
 };
 </script>
+
+<template>
+  <div class="max-w mt-2 p-2 font-sans">
+
+    <div
+      class="rounded-2xl overflow-hidden shadow-xl border-2 border-blue-600 bg-gradient-to-b from-blue-600 via-blue-700 to-blue-800">
+
+
+      <div
+        class="relative pt-12 pb-6 px-4 md:px-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-500 via-blue-700 to-blue-900 rounded-2xl">
+        <div
+          class="absolute -top-1.5 left-1/2 -translate-x-1/2 flex items-center justify-center w-[280px] sm:w-[340px]">
+          <img
+            src="https://cdn.nhathuoclongchau.com.vn/unsafe/640x0/filters:quality(90):format(webp)/Tag_f5e656f4db.png"
+            alt="Sản phẩm bán chạy" class="w-full h-auto object-contain select-none pointer-events-none" />
+          <span
+            class="absolute inset-0 flex items-center justify-center pb-1 text-white font-bold text-sm sm:text-base uppercase tracking-wide whitespace-nowrap drop-shadow-sm">
+            Sản phẩm bán chạy
+          </span>
+        </div>
+
+        <div>
+          <div class="relative group h-auto">
+            <Swiper :modules="[Navigation]" :slides-per-view="2" :space-between="12" :navigation="{
+              nextEl: '.custom-next-btn',
+              prevEl: '.custom-prev-btn',
+            }" :breakpoints="{
+              640: { slidesPerView: 3, spaceBetween: 16 },
+              768: { slidesPerView: 4, spaceBetween: 16 },
+              1024: { slidesPerView: 6, spaceBetween: 16 },
+            }" class="pb-2 ">
+              <SwiperSlide v-for="product in products" :key="product.id" class="!h-auto">
+                <ProductCard :product="product" badge-text="Chọn mua" @click="onSelectProduct" />
+              </SwiperSlide>
+            </Swiper>
+
+            <button
+              class="custom-prev-btn absolute -left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 bg-white rounded-full shadow-md border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-blue-600 hover:text-white transition disabled:opacity-0">
+              <ChevronLeft class="w-5 h-5" />
+            </button>
+            <button
+              class="custom-next-btn absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 bg-white rounded-full shadow-md border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-blue-600 hover:text-white transition disabled:opacity-0">
+              <ChevronRight class="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</template>

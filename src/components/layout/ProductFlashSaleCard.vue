@@ -1,3 +1,16 @@
+<script setup>
+import { Button } from 'frappe-ui';
+
+defineProps({
+  product: {
+    type: Object,
+    required: true,
+  },
+});
+
+defineEmits(['click', 'add-to-cart']);
+</script>
+
 <template>
   <div @click="$emit('click', product)"
     class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col h-full cursor-pointer group">
@@ -62,16 +75,3 @@
     </div>
   </div>
 </template>
-
-<script setup>
-import { Button } from 'frappe-ui';
-
-defineProps({
-  product: {
-    type: Object,
-    required: true,
-  },
-});
-
-defineEmits(['click', 'add-to-cart']);
-</script>

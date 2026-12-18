@@ -1,33 +1,3 @@
-<template>
-          <div>
-            <text> Sản phẩm liên quan</text>
-          <div class="relative group h-auto">
-            <Swiper :modules="[Navigation]" :slides-per-view="2" :space-between="12" :navigation="{
-              nextEl: '.custom-next-btn',
-              prevEl: '.custom-prev-btn',
-            }" :breakpoints="{
-                              640: { slidesPerView: 3, spaceBetween: 16 },
-                              768: { slidesPerView: 4, spaceBetween: 16 },
-                              1024: { slidesPerView: 6, spaceBetween: 16 },
-                            }" 
-              class="pb-2 ">
-              <SwiperSlide v-for="product in products" :key="product.id" class ="!h-auto" >
-                <ProductCard :product="product" badge-text="Chọn mua" @click="onSelectProduct" />
-              </SwiperSlide>
-            </Swiper>
-
-            <button
-              class="custom-prev-btn absolute -left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 bg-white rounded-full shadow-md border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-blue-600 hover:text-white transition disabled:opacity-0">
-              <ChevronLeft class="w-5 h-5" />
-            </button>
-            <button
-              class="custom-next-btn absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 bg-white rounded-full shadow-md border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-blue-600 hover:text-white transition disabled:opacity-0">
-              <ChevronRight class="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-</template>
-
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import { Swiper, SwiperSlide } from 'swiper/vue';
@@ -157,3 +127,31 @@ const handleAddToCart = () => {
   });
 };
 </script>
+<template>
+  <div>
+    <text> Sản phẩm liên quan</text>
+    <div class="relative group h-auto">
+      <Swiper :modules="[Navigation]" :slides-per-view="2" :space-between="12" :navigation="{
+        nextEl: '.custom-next-btn',
+        prevEl: '.custom-prev-btn',
+      }" :breakpoints="{
+              640: { slidesPerView: 3, spaceBetween: 16 },
+              768: { slidesPerView: 4, spaceBetween: 16 },
+              1024: { slidesPerView: 6, spaceBetween: 16 },
+            }" class="pb-2 ">
+        <SwiperSlide v-for="product in products" :key="product.id" class="!h-auto">
+          <ProductCard :product="product" badge-text="Chọn mua" @click="onSelectProduct" />
+        </SwiperSlide>
+      </Swiper>
+
+      <button
+        class="custom-prev-btn absolute -left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 bg-white rounded-full shadow-md border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-blue-600 hover:text-white transition disabled:opacity-0">
+        <ChevronLeft class="w-5 h-5" />
+      </button>
+      <button
+        class="custom-next-btn absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 bg-white rounded-full shadow-md border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-blue-600 hover:text-white transition disabled:opacity-0">
+        <ChevronRight class="w-5 h-5" />
+      </button>
+    </div>
+  </div>
+</template>

@@ -1,3 +1,53 @@
+
+<script setup>
+import { ref } from 'vue';
+
+// Tabs Sidebar
+const tabs = [
+  { id: 'mo-ta', label: 'Mô tả sản phẩm' },
+  { id: 'cong-dung', label: 'Công dụng' },
+  { id: 'cach-dung', label: 'Cách dùng' },
+  { id: 'luu-y', label: 'Lưu ý' },
+  { id: 'bao-quan', label: 'Bảo quản' },
+];
+
+const activeTab = ref('mo-ta');
+const fontSize = ref('default'); // 'default' | 'large'
+
+// Purchase Bar State
+const unitPrice = 371000;
+const selectedUnit = ref('Hộp');
+const quantity = ref(1);
+
+const scrollToSection = (id) => {
+  activeTab.value = id;
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+};
+
+const decreaseQty = () => {
+  if (quantity.value > 1) quantity.value--;
+};
+
+const increaseQty = () => {
+  quantity.value++;
+};
+
+const formatCurrency = (val) => {
+  return val.toLocaleString('vi-VN') + 'đ';
+};
+
+const handleBuy = () => {
+  alert(`Đã thêm ${quantity.value} ${selectedUnit.value} vào giỏ hàng!`);
+};
+
+const handleFindStore = () => {
+  alert('Đang mở danh sách nhà thuốc gần bạn...');
+};
+</script>
+
 <template>
   <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6">
       <div class="flex flex-col md:flex-row gap-8">
@@ -194,51 +244,4 @@
     </div>
 </template>
 
-<script setup>
-import { ref } from 'vue';
 
-// Tabs Sidebar
-const tabs = [
-  { id: 'mo-ta', label: 'Mô tả sản phẩm' },
-  { id: 'cong-dung', label: 'Công dụng' },
-  { id: 'cach-dung', label: 'Cách dùng' },
-  { id: 'luu-y', label: 'Lưu ý' },
-  { id: 'bao-quan', label: 'Bảo quản' },
-];
-
-const activeTab = ref('mo-ta');
-const fontSize = ref('default'); // 'default' | 'large'
-
-// Purchase Bar State
-const unitPrice = 371000;
-const selectedUnit = ref('Hộp');
-const quantity = ref(1);
-
-const scrollToSection = (id) => {
-  activeTab.value = id;
-  const el = document.getElementById(id);
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-};
-
-const decreaseQty = () => {
-  if (quantity.value > 1) quantity.value--;
-};
-
-const increaseQty = () => {
-  quantity.value++;
-};
-
-const formatCurrency = (val) => {
-  return val.toLocaleString('vi-VN') + 'đ';
-};
-
-const handleBuy = () => {
-  alert(`Đã thêm ${quantity.value} ${selectedUnit.value} vào giỏ hàng!`);
-};
-
-const handleFindStore = () => {
-  alert('Đang mở danh sách nhà thuốc gần bạn...');
-};
-</script>
