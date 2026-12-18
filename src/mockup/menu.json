@@ -22,23 +22,28 @@
         "hasChildren": true,
         "items": [
             {
+                "name": "Chuyên mục",
+                "to": "/admin/article/category",
+                "icon": "grid"
+            },
+            {
                 "name": "Bài viết",
                 "to": "/admin/article",
                 "icon": "grid"
             },
             {
-                "name": "Nhân sự",
-                "to": "/admin/users",
+                "name": "Bài đăng mới",
+                "to": "/admin/article/create",
                 "icon": "grid"
             },
             {
-                "name": "Nghỉ việc",
-                "to": "/admin/leaves",
+                "name": "Bình luận",
+                "to": "/admin/article/comment",
                 "icon": "grid"
             },
             {
-                "name": "Tuyển dụng",
-                "to": "/admin/recruiment",
+                "name": "Quản lý tệp tin",
+                "to": "/admin/article/files",
                 "icon": "grid"
             },
             {

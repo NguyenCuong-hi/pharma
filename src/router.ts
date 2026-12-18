@@ -42,17 +42,30 @@ const routes: RouteRecordRaw[] = [
     path: '/admin/article',
     name: 'Quản lý bài đăng',
     meta: { layout: 'admin' },
-    component: () => import('@/pages/Article.vue'),
+    component: () => import('@/pages/article/ArticleManage.vue'),
   },
   {
-    path: '/admin/users',
-    name: 'Quản lý người dùng',
+    path: '/admin/article/category',
+    name: 'Quản lý chuyên mục',
+    meta: { layout: 'admin' },
+    component: () => import('@/pages/article/ArticleCategoryManage.vue'),
+  },
+  {
+    path: '/admin/article/create',
+    name: 'Bài viết mới',
+    meta: { layout: 'admin' },
+    component: () => import('@/pages/article/ArticleDetailsManage.vue'),
+  },
+
+  {
+    path: '/admin/article/comment',
+    name: 'Bình luận',
     meta: { layout: 'admin' },
     component: () => import('@/pages/Employees.vue'),
   },
-    {
-    path: '/admin/leaves',
-    name: 'Quản lý nghỉ việc',
+  {
+    path: '/admin/article/files',
+    name: 'Quản lý tệp tin',
     meta: { layout: 'admin' },
     component: () => import('@/pages/Leaves.vue'),
   },
@@ -88,7 +101,7 @@ const routes: RouteRecordRaw[] = [
 // Support both standalone Vite dev mode (/) and Frappe production (/frontend)
 const historyBase =
   typeof window !== 'undefined' &&
-    window.location.pathname.startsWith('/frontend')
+  window.location.pathname.startsWith('/frontend')
     ? '/frontend'
     : '/'
 
