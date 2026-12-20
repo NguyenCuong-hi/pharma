@@ -21,11 +21,31 @@ const form = ref({
     termGroup:''
 })
 
-const groupOptions = reactive([
+const group_columns = reactive([
+    { label: 'ID', key: 'id', width: '60px' },
+    { label: 'Tên chuyên mục', key: 'name', width: '200px' },
+    { label: 'Thẻ chuyên mục', key: 'slug', width: '280px' },
+    { label: 'Nhóm chuyên mục', key: 'termGroup', width: '280px' },
 
 ])
 
-const submitted = ref(false)
+
+const grouped_rows = ref([
+    {
+        id: 2,
+        name: 'Chia sẻ kinh nghiệm',
+        slug: 'kinh-nghiem-ca-nhan',
+        termGroup: '',
+
+    },
+    {
+        id: 3,
+        name: 'Mẹo vặt cuộc sống',
+        slug: 'meo-vat',
+        termGroup: '',
+
+    }
+])
 
 function submit() {
 
@@ -52,10 +72,14 @@ function openDialog() {
                     </template>
                 </TextInput>
                 <Button variant="solid" theme="gray" size="sm" label="Tìm kiếm" />
-                <Button variant="solid" theme="gray" size="sm" label="Tạo chuyên mục" @click="openDialog" />
+                <Button variant="solid" theme="gray" size="sm" label="Tạo chuyên mục bài viết" @click="openDialog" />
             </div>
         </div>
-        <ArticleCategoryTable />
+        <ArticleCategoryTable 
+            :columns="group_columns"
+            :row="grouped_rows"
+            base-route="/article"
+        />
 
 
 

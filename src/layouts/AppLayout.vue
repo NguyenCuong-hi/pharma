@@ -70,7 +70,7 @@ const filteredNotifications = computed(() => {
     />
 
     <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-white">
+    <div class="flex-1 flex flex-col min-w-0 h-full bg-white">
       <!-- Top Content Bar -->
       <AppTopBar @toggle-sidebar="handleToggleSidebar" />
 

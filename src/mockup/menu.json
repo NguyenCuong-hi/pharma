@@ -1,19 +1,26 @@
 [
     {
-        "name": "Danh mục sản phẩm",
+        "name": "Quản lý sản phẩm",
         "icon": "grid",
         "hasChildren": true,
         "items": [
             {
-                "name": "Quản lý sản phẩm",
-                "route": "/admin/product",
+                "name": "Danh mục sản phẩm",
+                "route": "/admin/product/category",
                 "icon": "sliders"
             },
             {
-                "name": "Cài đặt",
-                "to": "/admin/setting",
+                "name": "Sản phẩm",
+                "to": "/admin/products",
+                "icon": "grid"
+            },
+
+            {
+                "name": "Đăng sản phẩm",
+                "to": "/admin/product/publish",
                 "icon": "grid"
             }
+
         ]
     },
     {
@@ -41,11 +48,7 @@
                 "to": "/admin/article/comment",
                 "icon": "grid"
             },
-            {
-                "name": "Quản lý tệp tin",
-                "to": "/admin/article/files",
-                "icon": "grid"
-            },
+            
             {
                 "name": "Quản lý lương",
                 "to": "/admin/payroll",
@@ -61,6 +64,24 @@
             {
                 "name": "Đơn hàng",
                 "to": "/admin/orders",
+                "icon": "grid"
+            }
+           
+        ]
+    },
+    {
+        "name": "Cấu hình",
+        "icon": "grid",
+        "hasChildren": true,
+        "items": [
+            {
+                "name": "Tài khoản",
+                "to": "/admin/setting/users",
+                "icon": "grid"
+            },
+            {
+                "name": "Tệp tin",
+                "to": "/admin/setting/files",
                 "icon": "grid"
             }
            

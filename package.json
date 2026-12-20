@@ -13,6 +13,7 @@
     "feather-icons": "^4.28.0",
     "frappe-ui": "^0.1.240",
     "lucide-vue-next": "^1.0.0",
+    "splitpanes": "^4.1.2",
     "swiper": "^14.5.0",
     "vue": "^3.5.0",
     "vue-router": "^4.4.0"

@@ -38,6 +38,27 @@ const routes: RouteRecordRaw[] = [
     name: 'Quản lý sản phẩm',
     component: () => import('@/pages/Dashboard.vue'),
   },
+
+  {
+    path: '/admin/product/category',
+    meta: { layout: 'admin' },
+    name: 'Danh mục sản phẩm',
+    component: () => import('@/pages/product/ProductCategoryManage.vue'),
+  },
+
+  {
+    path: '/admin/products',
+    meta: { layout: 'admin' },
+    name: 'Sản phẩm',
+    component: () => import('@/pages/product/ProductManage.vue'),
+  },
+
+  {
+    path: '/admin/product/publish',
+    meta: { layout: 'admin' },
+    name: 'Đăng sản phẩm',
+    component: () => import('@/pages/product/ProductDetailsManage.vue'),
+  },
   {
     path: '/admin/article',
     name: 'Quản lý bài đăng',
@@ -61,10 +82,10 @@ const routes: RouteRecordRaw[] = [
     path: '/admin/article/comment',
     name: 'Bình luận',
     meta: { layout: 'admin' },
-    component: () => import('@/pages/Employees.vue'),
+    component: () => import('@/pages/article/ArticleCommentManage.vue'),
   },
   {
-    path: '/admin/article/files',
+    path: '/admin/setting/files',
     name: 'Quản lý tệp tin',
     meta: { layout: 'admin' },
     component: () => import('@/pages/Leaves.vue'),

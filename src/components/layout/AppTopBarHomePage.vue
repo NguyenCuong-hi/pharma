@@ -69,7 +69,7 @@
                 <div class="relative flex items-center">
                   <ShoppingCart class="w-5 h-5" />
                   <span v-if="cartCount > 0"
-                    class="absolute -top-2 -right-2 bg-[#F9A825] text-gray-900 text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+                    class="absolute -top-2 -right-2 bg-[#F9A825] text-gray-900 text-[5px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
                     {{ cartCount }}
                   </span>
                 </div>

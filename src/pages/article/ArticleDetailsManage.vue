@@ -110,8 +110,13 @@ const uploadFunction = async (file) => {
 
             <!-- Cột bên trái: Các trường thông tin bài viết -->
             <div class="w-full lg:w-80 shrink-0 flex flex-col gap-3">
-                <FormControl v-model="form.group" type="select" label="Nhóm chuyên mục" :options="groupOptions"
-                    :error="errors.group" required />
+                <div class="flex gap-2">
+
+                    <FormControl v-model="form.group" type="select" label="Nhóm chuyên mục" :options="groupOptions"
+                        :error="errors.group" required />
+                    <FormControl v-model="form.postType" type="select" label="Phân loại bài viết"
+                        :options="postTypeOptions" :error="errors.postType" required />
+                </div>
 
                 <!-- Tiêu đề bài viết -->
                 <FormControl v-model="form.postTitle" type="text" label="Tiêu đề bài viết"
@@ -121,20 +126,19 @@ const uploadFunction = async (file) => {
                 <FormControl v-model="form.postName" type="text" label="Đường dẫn (Slug)"
                     placeholder="duong-dan-bai-viet" :error="errors.postName" required />
 
-                <FormControl v-model="form.postType" type="select" label="Phân loại bài viết" :options="postTypeOptions"
-                    :error="errors.postType" required />
-
-                <FormControl v-model="form.postStatus" type="select" label="Trạng thái" :options="statusOptions"
-                    :error="errors.postStatus" required />
-
                 <FormControl v-model="form.postAuthor" type="text" label="Người đăng"
                     placeholder="Ví dụ: Nguyễn Văn Ninh" :error="errors.postAuthor" required />
 
-                <FormControl v-model="form.postDate" type="date" label="Ngày xuất bản" :error="errors.postDate"
-                    required />
+                <div class="flex gap-2 ">
+                    <FormControl v-model="form.postStatus" type="select" label="Trạng thái" :options="statusOptions"
+                        :error="errors.postStatus" required />
+                    <FormControl v-model="form.postDate" type="date" label="Ngày xuất bản" :error="errors.postDate"
+                        required />
+                </div>
+
 
                 <!-- Tóm tắt bài viết -->
-                <FormControl v-model="form.postExcerpt" type="textarea" label="Tóm tắt bài viết" :rows="9"
+                <FormControl v-model="form.postExcerpt" type="textarea" label="Tóm tắt bài viết" :rows="6"
                     placeholder="Nhập nội dung tóm tắt ngắn gọn..." :error="errors.postExcerpt" required />
 
                 <FormControl v-model="form.commentStatus" type="checkbox"
@@ -143,19 +147,15 @@ const uploadFunction = async (file) => {
 
             <!-- Cột bên phải: Khung chứa Editor căn giữa -->
             <div class="flex-1 w-full flex justify-center">
-                <div class="w-full text-left">
-                    <TextEditor :content="content" @change="(val) => (content = val)" placeholder="Write something…"
-                        :fixed-menu="toolbar" :bubble-menu="bubbleToolbar" :upload-function="uploadFunction"
-                        editor-class="prose-sm max-w-none min-h-[700px] px-5 py-4 text-left focus:outline-none"
-                        class="w-full overflow-hidden rounded-md border border-gray-300 bg-white" />
+                    <div class="w-full text-left">
+                        <TextEditor :content="content" @change="(val) => (content = val)" placeholder="Write something…"
+                            :fixed-menu="toolbar" :bubble-menu="bubbleToolbar" :upload-function="uploadFunction"
+                            editor-class="prose-sm max-w-none h-[500px]  overflow-y-auto px-5 py-2 text-left focus:outline-none"
+                            class="w-full rounded-md border border-gray-300 bg-white" />
+                    </div>
                 </div>
-            </div>
 
         </form>
-
-
-
-
     </div>
 
 
