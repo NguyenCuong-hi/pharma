@@ -154,6 +154,11 @@ const formDialog = ref({
 function openDialog() {
     open.value = true
 }
+
+
+function onClickPublish(){
+    console.log({form})
+}
 </script>
 
 <template>
@@ -163,7 +168,7 @@ function openDialog() {
             <div />
 
             <div class=" flex gap-2">
-                <Button variant="solid" theme="gray" size="sm" label="Phát hành" />
+                <Button variant="solid" theme="gray" size="sm" label="Phát hành" @click = "onClickPublish"/>
                 <Button variant="solid" theme="gray" size="sm" label="Lưu nháp" />
                 <Button variant="solid" theme="gray" size="sm" label="Gỡ bài" />
                 <Button variant="solid" theme="gray" size="sm" label="Làm mới" />
@@ -184,16 +189,16 @@ function openDialog() {
                         <div class="w-full lg:w-80 shrink-0 flex flex-col gap-3">
                             <div class="flex gap-2">
 
-                                <FormControl v-model="form.group" type="select" label="Nhóm chuyên mục"
+                                <FormControl v-model="form.group" type="select" label="Chuyên mục sản phẩm"
                                     :options="groupOptions" :error="errors.group" required />
-                                <FormControl v-model="form.postType" type="select" label="Phân loại bài viết"
+                                <FormControl v-model="form.postType" type="select" label="Phân loại sản phẩm"
                                     :options="postTypeOptions" :error="errors.postType" required />
                             </div>
 
-                            <FormControl v-model="form.postTitle" type="text" label="Tiêu đề bài viết"
+                            <FormControl v-model="form.postTitle" type="text" label="Tiêu đề sản phẩm"
                                 placeholder="Nhập tiêu đề bài viết" :error="errors.postTitle" required />
 
-                            <FormControl v-model="form.postName" type="text" label="Đường dẫn (Slug)"
+                            <FormControl v-model="form.postName" type="text" label="Đường dẫn sản phẩm (Slug)"
                                 placeholder="duong-dan-bai-viet" :error="errors.postName" required />
 
                             <FormControl v-model="form.postAuthor" type="text" label="Người đăng"
@@ -207,7 +212,7 @@ function openDialog() {
                             </div>
 
 
-                            <FormControl v-model="form.postExcerpt" type="textarea" label="Tóm tắt bài viết" :rows="4"
+                            <FormControl v-model="form.postExcerpt" type="textarea" label="Tóm tắt sản phẩm" :rows="4"
                                 placeholder="Nhập nội dung tóm tắt ngắn gọn..." :error="errors.postExcerpt" required />
 
                             <FormControl v-model="form.commentStatus" type="checkbox"
@@ -237,7 +242,7 @@ function openDialog() {
         </Tabs>
 
         <Dialog v-model="open" :options="{
-            title: 'Tạo mới chuyên mục',
+            title: 'Tạo mới thuộc tính',
             size: 'lg',
             actions: [
                 {

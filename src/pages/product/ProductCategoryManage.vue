@@ -49,13 +49,14 @@ const grouped_rows = ref([
 const submitted = ref(false)
 
 function submit() {
-
+    console.log(form.value.name)
 }
 
 
 function openDialog() {
     open.value = true
 }
+
 </script>
 
 <template>
