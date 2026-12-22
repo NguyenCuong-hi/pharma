@@ -1,8 +1,10 @@
 <script setup>
 import { useHrmData } from '@/composables/useHrmData'
-import { Button, Dialog, FormControl, TextInput } from 'frappe-ui'
+import { Button, Dialog, FormControl, TextInput, toast } from 'frappe-ui'
 import { computed, reactive, ref } from 'vue'
 import ArticleCategoryTable from '../article/table/ArticleCategoryTable.vue'
+import termApi from '../../services/termApi.js'
+import { checkError } from '../../utils/errorsUtils.js'
 const statusFilter = ref('All')
 const showApplyModal = ref(false)
 const { leaveRequests, updateLeaveStatus } = useHrmData()
@@ -15,9 +17,13 @@ const filteredLeaves = computed(() => {
 const open = ref(false)
 
 const form = ref({
-    name:'',
+    termId:'',
+    name: '',
     slug: '',
-    termGroup:''
+    termGroup: '',
+    taxonomy: '',
+    description: '',
+    parent: ''
 })
 
 const group_columns = reactive([
@@ -46,11 +52,58 @@ const grouped_rows = ref([
     }
 ])
 
-const submitted = ref(false)
+const isSubmitting = ref(false)
 
-function submit() {
-    console.log(form.value.name)
+async function submit() {
+    if (!form.value.termGroup) {
+        alert('Vui lòng chọn phân loại chuyên mục!')
+        return
+    }
+
+    isSubmitting.value = true
+    try {
+        const body = { ...form.value }
+
+        const result = await termApi.createTerm(body)
+        if (checkError(result)) {
+            toast(result.message)
+            return
+        }
+
+        toast.success('Post archived', {
+            action: {
+                label: 'Undo',
+            },
+        })
+        resetForm();
+        
+
+    } catch (e) {
+        toast.error('Có lỗi xảy ra, vui lòng thử lại!')
+    } finally {
+        isSubmitting.value = false
+    }
 }
+
+function resetForm() {
+    form.value.name = '';
+    form.value.slug = '';
+    form.value.taxonomy = '';
+    form.value.description = '';
+    form.value.termGroup = ''; // Reset lại form
+
+}
+
+const optionsTaxonomy = [
+    {
+        label: 'Sản phẩm',
+        value: '1'
+    },
+    {
+        label: 'Blog',
+        value: '2'
+    },
+]
 
 
 function openDialog() {
@@ -77,11 +130,7 @@ function openDialog() {
                 <Button variant="solid" theme="gray" size="sm" label="Tạo chuyên mục sản phẩm" @click="openDialog" />
             </div>
         </div>
-        <ArticleCategoryTable 
-        :row="grouped_rows"
-        :columns="group_columns"
-        base-route="/"
-        />
+        <ArticleCategoryTable :row="grouped_rows" :columns="group_columns" base-route="/" />
 
 
 
@@ -98,14 +147,28 @@ function openDialog() {
         }">
             <template #body-content>
                 <form class="w-full flex flex-col gap-3 [&_select]:w-full" @submit.prevent="submit">
-                     <FormControl v-model="form.name" type="text" label="Tên chuyên mục"
-                    placeholder="Nhập tên chuyên mục" required />
+                    <FormControl v-model="form.name" type="text" label="Tên chuyên mục"
+                        placeholder="Nhập tên chuyên mục" required />
 
                     <FormControl v-model="form.slug" type="text" label="Đường dẫn (Slug)"
-                    placeholder="duong-dan-chuyen-muc" required />
+                        placeholder="duong-dan-chuyen-muc" required />
 
                     <FormControl v-model="form.termGroup" type="text" label="Nhóm danh mục"
-                    placeholder="Nhóm danh mục" required />
+                        placeholder="Nhóm danh mục" />
+                    <div class="flex gap-3">
+                        <FormControl v-model="form.taxonomy" type="select" :options="optionsTaxonomy"
+                            label="Phân loại chuyên mục" placeholder="Chọn phân loại danh mục" />
+
+                        <FormControl v-model="form.parent" type="select" :options="optionsTaxonomy" clear
+                            label="Chuyên mục cha" placeholder="Chọn chuyên mục cha" />
+                    </div>
+
+                    <FormControl v-model="form.description" type="text" label="Mô tả chuyên mục"
+                        placeholder="Nhập mô tả chuyên mục" />
+
+
+
+
                 </form>
             </template>
         </Dialog>
