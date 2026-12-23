@@ -1,6 +1,17 @@
 import { ref, computed } from 'vue'
 
-const notifications = ref([
+export interface NotificationItem {
+  id: number
+  title: string
+  message: string
+  type: 'leave' | 'attendance' | 'payroll' | 'recruitment' | 'system'
+  time: string
+  read: boolean
+  actionRequired: boolean
+  actionId?: string
+}
+
+const notifications = ref<NotificationItem[]>([
   {
     id: 1,
     title: 'New Leave Request',
@@ -55,7 +66,7 @@ export function useNotifications() {
     () => notifications.value.filter((n) => !n.read).length
   )
 
-  function markAsRead(id) {
+  function markAsRead(id: number) {
     const item = notifications.value.find((n) => n.id === id)
     if (item) item.read = true
   }
@@ -64,7 +75,7 @@ export function useNotifications() {
     notifications.value.forEach((n) => (n.read = true))
   }
 
-  function removeNotification(id) {
+  function removeNotification(id: number) {
     notifications.value = notifications.value.filter((n) => n.id !== id)
   }
 

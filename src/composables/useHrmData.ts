@@ -1,6 +1,42 @@
 import { ref, computed } from 'vue'
 
-const employees = ref([
+export interface Employee {
+  id: string
+  name: string
+  designation: string
+  department: string
+  status: 'Active' | 'On Leave' | 'Probation'
+  email: string
+  phone: string
+  joinDate: string
+  avatar: string
+  location: string
+}
+
+export interface LeaveRequest {
+  id: string
+  employeeId?: string
+  employeeName: string
+  department: string
+  leaveType: string
+  fromDate: string
+  toDate: string
+  days: number
+  reason: string
+  status: 'Pending' | 'Approved' | 'Rejected'
+  appliedOn: string
+}
+
+export interface EmployeeInput {
+  name: string
+  designation: string
+  department: string
+  email: string
+  phone: string
+  location: string
+}
+
+const employees = ref<Employee[]>([
   {
     id: 'EMP-001',
     name: 'Sarah Lin',
@@ -75,7 +111,7 @@ const employees = ref([
   },
 ])
 
-const leaveRequests = ref([
+const leaveRequests = ref<LeaveRequest[]>([
   {
     id: 'LV-2026-089',
     employeeId: 'EMP-001',
@@ -190,9 +226,9 @@ export function useHrmData() {
     return ['All Departments', ...Array.from(set)]
   })
 
-  function addEmployee(employeeData) {
+  function addEmployee(employeeData: EmployeeInput): Employee {
     const newId = `EMP-00${employees.value.length + 1}`
-    const newEmp = {
+    const newEmp: Employee = {
       id: newId,
       status: 'Active',
       joinDate: new Date().toISOString().slice(0, 10),
@@ -205,8 +241,8 @@ export function useHrmData() {
     return newEmp
   }
 
-  function applyLeave(leaveData) {
-    const newLeave = {
+  function applyLeave(leaveData: Omit<LeaveRequest, 'id' | 'status' | 'appliedOn'>): LeaveRequest {
+    const newLeave: LeaveRequest = {
       id: `LV-2026-0${leaveRequests.value.length + 90}`,
       status: 'Pending',
       appliedOn: new Date().toISOString().slice(0, 10),
@@ -216,7 +252,7 @@ export function useHrmData() {
     return newLeave
   }
 
-  function updateLeaveStatus(leaveId, newStatus) {
+  function updateLeaveStatus(leaveId: string, newStatus: LeaveRequest['status']) {
     const leave = leaveRequests.value.find((l) => l.id === leaveId)
     if (leave) {
       leave.status = newStatus

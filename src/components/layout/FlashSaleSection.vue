@@ -62,10 +62,7 @@
           </div>
 
           <div class="relative group">
-            <Swiper :modules="[Navigation]" :slides-per-view="2" :space-between="12" :navigation="{
-              nextEl: '.custom-next-btn',
-              prevEl: '.custom-prev-btn',
-            }" :breakpoints="{
+            <Swiper :modules="[Navigation]" :slides-per-view="2" :space-between="12" :navigation="swiperNavigation" :breakpoints="{
                 640: { slidesPerView: 3, spaceBetween: 16 },
                 768: { slidesPerView: 4, spaceBetween: 16 },
                 1024: { slidesPerView: 6, spaceBetween: 16 },
@@ -146,7 +143,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import { Navigation } from 'swiper/modules';
@@ -171,7 +168,12 @@ const countdown = ref({
   seconds: 34
 });
 
-let timer = null;
+const swiperNavigation: any = {
+  nextEl: '.custom-next-btn',
+  prevEl: '.custom-prev-btn',
+};
+
+let timer: ReturnType<typeof setInterval> | null = null;
 
 const formatTime = (val) => String(val).padStart(2, '0');
 

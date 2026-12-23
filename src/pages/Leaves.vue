@@ -176,7 +176,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed } from 'vue'
 import { FeatherIcon } from 'frappe-ui'
 import LeaveApplyModal from '@/components/hrm/LeaveApplyModal.vue'

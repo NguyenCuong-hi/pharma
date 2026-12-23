@@ -111,7 +111,7 @@
   </Dialog>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, reactive } from 'vue'
 import { Dialog } from 'frappe-ui'
 import { useHrmData } from '@/composables/useHrmData'
@@ -143,7 +143,7 @@ const form = reactive({
 
 const errorMessage = ref('')
 
-function handleSave({ close }) {
+function handleSave(payload?: { close?: () => void } | Event) {
   if (!form.name || !form.email || !form.designation) {
     errorMessage.value = 'Please fill all required fields.'
     return
@@ -166,6 +166,7 @@ function handleSave({ close }) {
   errorMessage.value = ''
 
   emit('created', newEmp)
+  const close = payload && 'close' in payload ? payload.close : undefined
   if (close) close()
   else isOpen.value = false
 }
