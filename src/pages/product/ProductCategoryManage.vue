@@ -3,7 +3,7 @@ import { useHrmData } from '@/composables/useHrmData'
 import { Button, Dialog, FormControl, TextInput, toast } from 'frappe-ui'
 import { computed, reactive, ref } from 'vue'
 import ArticleCategoryTable from '../article/table/ArticleCategoryTable.vue'
-import termApi from '@/services/termApi'
+import termApi, { ApiResponse } from '@/services/termApi'
 import { checkError } from '@/utils/errorsUtils'
 const statusFilter = ref('All')
 const showApplyModal = ref(false)
@@ -13,6 +13,8 @@ const filteredLeaves = computed(() => {
     if (statusFilter.value === 'All') return leaveRequests.value
     return leaveRequests.value.filter((l) => l.status === statusFilter.value)
 })
+
+const query = ref('')
 
 const open = ref(false)
 
@@ -64,17 +66,13 @@ async function submit() {
     try {
         const body = { ...form.value }
 
-        const result = await termApi.createTerm(body)
+        const result : any = await termApi.createTerm(body)
         if (checkError(result)) {
-            toast(result.message)
+            toast.error(result.message)
             return
         }
 
-        toast.success('Post archived', {
-            action: {
-                label: 'Undo',
-            },
-        })
+        toast.success('Post archived')
         resetForm();
         
 

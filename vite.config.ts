@@ -18,10 +18,7 @@ export default defineConfig({
         ws: true,
         changeOrigin: true,
         secure: false,
-        router: function (req) {
-          const site_name = req.headers.host.split(':')[0]
-          return `http://${site_name}:8000`
-        },
+        
       },
     },
   },
