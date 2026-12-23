@@ -4,17 +4,48 @@ export interface ProductPayload {
   [key: string]: unknown
 }
 
+export interface SearchPayload {
+  keyword?: string,
+  pageIndex?: number,
+  pageSize?: number,
+  
+}
+
+export interface ApiResponse {
+  code?: number
+  message?: string
+  [key: string]: unknown
+}
+
+
 const productApi = {
-  getProduct() {
-    return axiosClient.get<ProductPayload>('/users/profile')
+  create(body: ProductPayload) {
+    return axiosClient.post<ApiResponse>('/api/v1/term/create', body)
   },
 
-  updateProfile(data: ProductPayload) {
-    return axiosClient.put<ProductPayload>('/users/profile', data)
+  searchPage(searchDto: SearchPayload){
+    return axiosClient.get<ApiResponse>('/api/v1/term/page', {params: searchDto})
   },
 
-  getAllUsers(params: Record<string, string | number | boolean | undefined>) {
-    return axiosClient.get<ProductPayload[]>('/users', { params })
+  getById(id:number){
+    return axiosClient.get<ApiResponse>(`/api/v1/term/${id}`);
+  },
+
+  deleteIds(ids: (string | number)[]) {
+    return axiosClient.delete<any, ApiResponse>('/api/v1/term', {
+      params: { ids },
+      paramsSerializer: (queryParams) => {
+        const searchParams = new URLSearchParams()
+        Object.entries(queryParams || {}).forEach(([key, value]) => {
+          if (Array.isArray(value)) {
+            value.forEach((item) => searchParams.append(key, String(item)))
+          } else if (value !== undefined && value !== null) {
+            searchParams.append(key, String(value))
+          }
+        })
+        return searchParams.toString()
+      },
+    })
   },
 }
 

@@ -5,9 +5,16 @@ export interface TermPayload {
   name: string
   slug: string
   termGroup: string
-  taxonomy: string
+  taxonomy: string[]
   description: string
   parent: string
+}
+
+export interface SearchPayload {
+  keyword?: string,
+  pageIndex?: number,
+  pageSize?: number,
+  
 }
 
 export interface ApiResponse {
@@ -17,20 +24,34 @@ export interface ApiResponse {
 }
 
 const termApi = {
-  getProduct() {
-    return axiosClient.get<unknown>('/users/profile')
-  },
 
-  createTerm(body: TermPayload) {
+  create(body: TermPayload) {
     return axiosClient.post<ApiResponse>('/api/v1/term/create', body)
   },
 
-  updateProfile(data: Record<string, unknown>) {
-    return axiosClient.put<ApiResponse>('/users/profile', data)
+  searchPage(searchDto: SearchPayload){
+    return axiosClient.get<ApiResponse>('/api/v1/term/page', {params: searchDto})
   },
 
-  getAllUsers(params: Record<string, string | number | boolean | undefined>) {
-    return axiosClient.get<unknown[]>('/users', { params })
+  getById(id:number){
+    return axiosClient.get<ApiResponse>(`/api/v1/term/${id}`);
+  },
+
+  deleteIds(ids: (string | number)[]) {
+    return axiosClient.delete<any, ApiResponse>('/api/v1/term', {
+      params: { ids },
+      paramsSerializer: (queryParams) => {
+        const searchParams = new URLSearchParams()
+        Object.entries(queryParams || {}).forEach(([key, value]) => {
+          if (Array.isArray(value)) {
+            value.forEach((item) => searchParams.append(key, String(item)))
+          } else if (value !== undefined && value !== null) {
+            searchParams.append(key, String(value))
+          }
+        })
+        return searchParams.toString()
+      },
+    })
   },
 }
 

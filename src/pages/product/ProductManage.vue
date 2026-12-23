@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import { useHrmData } from '@/composables/useHrmData'
-import { Button, TextInput } from 'frappe-ui'
-import { computed, reactive, ref } from 'vue'
+import { Button, Dialog, TextInput, toast } from 'frappe-ui'
+import { computed, onMounted, reactive, ref } from 'vue'
 import ArticleTable from '@/pages/article/table/ArticleTable.vue'
-const statusFilter = ref('All')
-const showApplyModal = ref(false)
-const { leaveRequests, updateLeaveStatus } = useHrmData()
+import productApi, { SearchPayload } from '@/services/productApi'
+import { AnyCaaRecord } from 'node:dns'
+import { useRouter } from 'vue-router'
+import { checkError } from '@/utils/errorsUtils'
 
-const filteredLeaves = computed(() => {
-    if (statusFilter.value === 'All') return leaveRequests.value
-    return leaveRequests.value.filter((l) => l.status === statusFilter.value)
-})
 
 const group_columns = reactive([
     { label: 'ID', key: 'id', width: '60px' },
@@ -219,6 +216,109 @@ const grouped_rows = ref([
         ],
     },
 ])
+const keyword = ref('')
+const isLoading = ref(false)
+const total = ref(0)
+const router = useRouter()
+
+const editingRecord = ref<any>(null)
+const selectedRows = ref<Set<string | number>>(new Set())
+const openHide = ref(false)
+
+async function fetchData() {
+    try {
+        if (isLoading.value === true) {
+            toast.error('Đang xử lý, vui lòng chờ.')
+        }
+
+        const body: SearchPayload = {
+            keyword: keyword.value || null,
+            pageIndex: 1,
+            pageSize: 20,
+        }
+        const data : any = await productApi.searchPage(body);
+
+        const groups: Record<string, any[]> = {}
+        for (const row of data || []) {
+            const groupKey = row.category || 'Khác'
+            if (!groups[groupKey]) {
+                groups[groupKey] = []
+            }
+            groups[groupKey].push({
+                id: row.name,
+                postName: row.name,
+                postTitle: row.title,
+                postExcerpt: row.content,
+                postStatus: row.status,
+                postAuthor: row.author,
+                postDate: row.published_on,
+                postModified: row.modified,
+                postType: row.category,
+                brand: row.brand,
+                origin: row.origin,
+                salePrice: row.sale_price,
+                unit: row.unit,
+                registrationNumber: row.registration_number,
+                ingredients: row.ingredients,
+            })
+        }
+
+        grouped_rows.value = Object.entries(groups).map(([group, rows]) => ({
+            group,
+            collapsed: false,
+            rows,
+        }))
+    } catch (error) {
+        console.error('Failed to fetch data:', error)
+    }
+}
+
+onMounted(() => {
+    fetchData()
+})
+
+
+
+function handleCreateProduct() {
+    router.push('/admin/product/publish')
+}
+
+
+function handleOnClickRow(row: any) {
+    editingRecord.value = { ...row }
+    router.push(`/admin/product/publish/${editingRecord.value.id}`)
+}
+
+function openHideDialog() {
+    openHide.value = true
+}
+
+
+async function handleDelete() {
+    deleteByIds()
+}
+
+async function deleteByIds() {
+    try {
+
+        isLoading.value = true
+        const ids = Array.from(selectedRows.value)
+
+        const res: any = await productApi.deleteIds(ids)
+        if (checkError(res)) {
+            toast.error(res.message || 'Đã có lỗi xảy ra, thử lại.')
+            return
+        }
+
+        selectedRows.value = null
+    } catch (e) {
+        console.error(e)
+        toast.error('Không thể tải dữ liệu, vui lòng thử lại.')
+    } finally {
+        isLoading.value = false
+    }
+}
+
 </script>
 
 <template>
@@ -229,19 +329,34 @@ const grouped_rows = ref([
 
             <div class=" flex gap-2">
 
-                <TextInput v-model="query" type="search" placeholder="Search" aria-label="Search"
+                <TextInput v-model="keyword" type="search" placeholder="Search" aria-label="Search"
                     class="w-full max-w-md">
                     <template #prefix>
                         <span class="lucide-search size-4 " aria-hidden="true" />
                     </template>
                 </TextInput>
-                <Button variant="solid" theme="gray" size="sm" label="Tìm kiếm" />
-                <Button variant="solid" theme="gray" size="sm" label="Tạo bài viết mới" />
-                <Button variant="solid" theme="gray" size="sm" label="Ẩn bài viết" />
+                <Button variant="solid" theme="gray" size="sm" label="Tìm kiếm" @click="fetchData" />
+                <Button variant="solid" theme="gray" size="sm" label="Tạo bài viết mới" @click="handleCreateProduct" />
+                <Button variant="solid" theme="gray" size="sm" label="Ẩn bài viết" @click="openHideDialog" />
             </div>
         </div>
-        <ArticleTable :cols="group_columns" :rows="grouped_rows" baseRoute="/admin/product/detail" />
+        <ArticleTable :cols="group_columns" :rows="grouped_rows" baseRoute="/admin/product/detail" v-on:row-click="handleOnClickRow" v-model:selected="selectedRows" />
     </div>
+
+    <Dialog v-model="openHide" :options="{
+            title: 'Xác nhận ẩn sản phẩm ?',
+            message: 'This will permanently remove the project. This action cannot be undone.',
+            size: 'md',
+            actions: [
+                { label: 'Hủy' },
+                {
+                    label: 'Ẩn',
+                    variant: 'solid',
+                    theme: 'red',
+                    onClick: handleDelete,
+                },
+            ],
+        }" />
 
 
 
