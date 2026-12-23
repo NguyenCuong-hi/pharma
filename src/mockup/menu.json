@@ -1,60 +1,90 @@
 [
     {
-        "name": "Setup",
-        "to": "/setup",
-        "icon": "sliders",
+        "name": "Quản lý sản phẩm",
+        "icon": "grid",
         "hasChildren": true,
         "items": [
             {
-                "name": "Setup",
-                "route": "/setup",
+                "name": "Danh mục sản phẩm",
+                "route": "/admin/product/category",
                 "icon": "sliders"
-
             },
             {
-                "name": "Workspace",
-                "route": "/workspace",
+                "name": "Sản phẩm",
+                "to": "/admin/products",
                 "icon": "grid"
             },
-            { 
-                "name": "Organization", 
-                "to": "/employees?tab=org", 
+
+            {
+                "name": "Đăng sản phẩm",
+                "to": "/admin/product/publish",
+                "icon": "grid"
+            }
+
+        ]
+    },
+    {
+        "name": "Quản lý bài đăng",
+        "icon": "grid",
+        "hasChildren": true,
+        "items": [
+            {
+                "name": "Chuyên mục",
+                "to": "/admin/article/category",
+                "icon": "grid"
+            },
+            {
+                "name": "Bài viết",
+                "to": "/admin/article",
+                "icon": "grid"
+            },
+            {
+                "name": "Bài đăng mới",
+                "to": "/admin/article/create",
+                "icon": "grid"
+            },
+            {
+                "name": "Bình luận",
+                "to": "/admin/article/comment",
+                "icon": "grid"
+            },
+            
+            {
+                "name": "Quản lý lương",
+                "to": "/admin/payroll",
                 "icon": "grid"
             }
         ]
     },
     {
-        "name": "HRM",
-        "to": "/hrm",
-        "icon": "users",
+        "name": "Quản lý đơn hàng",
+        "icon": "grid",
         "hasChildren": true,
         "items": [
             {
-                "name": "Organization", 
-                "to": "/employees?tab=org", 
-                "icon": "grid"
-            },
-            {
-                "name": "Employees", 
-                "to": "/employees?tab=emp", 
-                "icon": "grid"
-            },
-            {
-                "name": "Departments", 
-                "to": "/employees?tab=dep", 
-                "icon": "grid"
-            },
-            {
-                "name": "Recruitment", 
-                "to": "/recruitment", 
-                "icon": "grid"
-            },
-            {
-                "name": "Payroll", 
-                "to": "/payroll", 
+                "name": "Đơn hàng",
+                "to": "/admin/orders",
                 "icon": "grid"
             }
+           
+        ]
+    },
+    {
+        "name": "Cấu hình",
+        "icon": "grid",
+        "hasChildren": true,
+        "items": [
+            {
+                "name": "Tài khoản",
+                "to": "/admin/setting/users",
+                "icon": "grid"
+            },
+            {
+                "name": "Tệp tin",
+                "to": "/admin/setting/files",
+                "icon": "grid"
+            }
+           
         ]
     }
-            
 ]

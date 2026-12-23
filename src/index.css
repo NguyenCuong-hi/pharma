@@ -1,5 +1,6 @@
 @import './assets/Inter/inter.css';
-@import 'frappe-ui/src/style.css';
+@import 'frappe-ui/style.css';
+@import 'splitpanes/dist/splitpanes.css';
 
 /* ==========================================================================
    Espresso Design Tokens (Frappe Desk v15 / v16 Design System)
@@ -372,11 +373,26 @@ body {
   color: var(--ink-purple-7);
 }
 
-@media (min-width: 768px) {
-
+.splitpanes.default-theme .splitpanes__pane {
+  background-color: #ffffff;
 }
 
-@media (min-width: 1024px) {
-
-  
+.splitpanes.default-theme .splitpanes__splitter {
+  background-color: #ffffff;
+  border-left: 1px solid #e5e7eb;
 }
+
+.splitpanes.default-theme.splitpanes--horizontal>.splitpanes__splitter {
+  border-left: none;
+  border-top: 1px solid #e5e7eb;
+}
+
+.splitpanes.default-theme .splitpanes__splitter:before,
+.splitpanes.default-theme .splitpanes__splitter:after {
+  background-color: #9ca3af;
+}
+
+
+@media (min-width: 768px) {}
+
+@media (min-width: 1024px) {}

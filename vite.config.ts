@@ -1,15 +1,26 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import path from 'path'
-import { getProxyOptions } from 'frappe-ui/src/utils/vite-dev-server'
-// import { webserver_port } from '../../../sites/common_site_config.json'
+import Icons from 'unplugin-icons/vite'
 
-// https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [
+    vue(),
+    Icons({
+      compiler: 'vue3',
+    }),
+  ],
   server: {
     port: 8080,
-    proxy: getProxyOptions({ port: 8000 }),
+    proxy: {
+      '^/(app|login|api|assets|files|private)': {
+        target: 'http://localhost:8000',
+        ws: true,
+        changeOrigin: true,
+        secure: false,
+        
+      },
+    },
   },
   resolve: {
     alias: {
@@ -21,7 +32,19 @@ export default defineConfig({
     emptyOutDir: true,
     target: 'es2015',
   },
-  optimizeDeps: {
-    include: ['frappe-ui > feather-icons', 'showdown', 'engine.io-client'],
+   optimizeDeps: {
+    exclude: ['frappe-ui'],
+    include: [
+      'feather-icons',
+      'engine.io-client',
+      'socket.io-client',
+      'debug',
+      'lowlight',
+      'highlight.js',
+      'highlight.js/lib/core',
+      'interactjs',
+      'dayjs',
+    ],
   },
+
 })

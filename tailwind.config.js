@@ -1,7 +1,7 @@
-module.exports = {
-  presets: [
-    require('frappe-ui/src/utils/tailwind.config')
-  ],
+import preset, { content } from 'frappe-ui/tailwind'
+
+export default {
+  presets: [preset],
   content: [
     "./index.html",
     "./src/**/*.{vue,js,ts,jsx,tsx}",

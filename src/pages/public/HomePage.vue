@@ -18,6 +18,9 @@ import {
   ArrowRight,
 } from 'lucide-vue-next'
 import FlashSaleSection from '../../components/layout/FlashSaleSection.vue'
+import TopSaleSection from '../../components/layout/TopSaleSection.vue'
+import ArticleBodySection from '../../components/layout/ArticleBodySection.vue'
+import ArticleHeadSection from '../../components/layout/ArticleHeadSection.vue'
 
 
 const banners = [
@@ -260,6 +263,14 @@ const quickActions = [
 
       <FlashSaleSection />
 
+      <TopSaleSection />
+
+      <ArticleHeadSection />
+
+      <div class="sm:flex-row sm:items-center justify-between  mb-4">
+
+          <ArticleBodySection />
+        </div>
     </main>
 
     <!-- Footer -->
