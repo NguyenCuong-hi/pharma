@@ -1,11 +1,24 @@
 import { ref, computed } from 'vue'
 import menuData from '@/mockup/menu.json'
+import type { RouteLocationNormalized } from 'vue-router'
+
+interface MenuItem {
+  name: string
+  route?: string
+  to?: string
+  icon?: string
+  badge?: string
+  hasChildren?: boolean
+  items?: MenuItem[]
+}
+
+const menuModules = menuData as unknown as MenuItem[]
 
 // Global reactive active module name across the app
-const activeModuleName = ref(menuData[0]?.name || 'Setup')
+const activeModuleName = ref(menuModules[0]?.name || 'Setup')
 
 export function useMenu() {
-  const modules = computed(() => menuData)
+  const modules = computed(() => menuModules)
 
   const activeModule = computed(() => {
     return (
@@ -18,14 +31,14 @@ export function useMenu() {
     return activeModule.value?.items || []
   })
 
-  function setActiveModule(name) {
+  function setActiveModule(name: string) {
     const found = modules.value.find((m) => m.name === name)
     if (found) {
       activeModuleName.value = found.name
     }
   }
 
-  function syncWithRoute(route) {
+  function syncWithRoute(route: RouteLocationNormalized) {
     if (!route) return
     const path = route.fullPath || route.path
     const basePath = route.path
@@ -42,7 +55,7 @@ export function useMenu() {
     if (isInCurrent) return
 
     // 2. Otherwise find the module that owns this route or sub-route
-    for (const mod of menuData) {
+    for (const mod of menuModules) {
       const matchParent = mod.to === basePath
       const matchChild = mod.items?.some((it) => {
         const target = it.to || it.route

@@ -77,7 +77,7 @@
   </nav>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 import { FeatherIcon } from 'frappe-ui'
 import { useMenu } from '@/composables/useMenu'

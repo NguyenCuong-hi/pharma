@@ -1,6 +1,24 @@
 import { ref, computed } from 'vue'
 
-const currentUser = ref({
+interface CurrentUser {
+  name: string
+  fullName: string
+  initials: string
+  email: string
+  role: string
+  department: string
+  avatar: string
+}
+
+interface FrappeWindow extends Window {
+  frappe?: {
+    session?: { user?: string }
+    boot?: { user_info?: Record<string, { fullname?: string }> }
+    app?: { logout?: () => void }
+  }
+}
+
+const currentUser = ref<CurrentUser>({
   name: 'Nguyen',
   fullName: 'Nguyen Van',
   initials: 'NV',
@@ -12,10 +30,11 @@ const currentUser = ref({
 
 export function useAuth() {
   // Sync with Frappe window session if available
-  if (typeof window !== 'undefined' && window.frappe?.session?.user && window.frappe.session.user !== 'Guest') {
-    const userEmail = window.frappe.session.user
+  const frappeWindow = window as FrappeWindow
+  if (typeof window !== 'undefined' && frappeWindow.frappe?.session?.user && frappeWindow.frappe.session.user !== 'Guest') {
+    const userEmail = frappeWindow.frappe.session.user
     currentUser.value.email = userEmail
-    const fullName = window.frappe.boot?.user_info?.[userEmail]?.fullname || userEmail
+    const fullName = frappeWindow.frappe.boot?.user_info?.[userEmail]?.fullname || userEmail
     currentUser.value.name = fullName.split(' ')[0] || fullName
     currentUser.value.fullName = fullName
     currentUser.value.initials = fullName
@@ -30,8 +49,8 @@ export function useAuth() {
   const isAuthenticated = computed(() => Boolean(currentUser.value?.email))
 
   function logout() {
-    if (typeof window !== 'undefined' && window.frappe?.app?.logout) {
-      window.frappe.app.logout()
+    if (typeof window !== 'undefined' && frappeWindow.frappe?.app?.logout) {
+      frappeWindow.frappe.app.logout()
     } else {
       window.location.href = '/login'
     }

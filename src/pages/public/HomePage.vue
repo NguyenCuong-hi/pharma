@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import AppTopBarHomePage from '../../components/layout/AppTopBarHomePage.vue'
 import AppFooter from '../../components/layout/AppFooter.vue'
 import { onMounted, onUnmounted, ref } from 'vue'

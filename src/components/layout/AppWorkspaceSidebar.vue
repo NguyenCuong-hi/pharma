@@ -118,7 +118,7 @@
   </aside>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { FeatherIcon } from 'frappe-ui'
@@ -144,7 +144,7 @@ const { modules, activeModule, activeModuleName, currentModuleItems, setActiveMo
 
 const showWorkspaceMenu = ref(false)
 
-function selectModule(mod) {
+function selectModule(mod: { name: string; to?: string; items?: Array<{ to?: string; route?: string }> }) {
   setActiveModule(mod.name)
   showWorkspaceMenu.value = false
   const targetRoute = mod.to || mod.items?.[0]?.to || mod.items?.[0]?.route
@@ -153,7 +153,7 @@ function selectModule(mod) {
   }
 }
 
-function isItemActive(item) {
+function isItemActive(item: { to?: string; route?: string }) {
   const target = item.to || item.route
   if (!target) return false
 

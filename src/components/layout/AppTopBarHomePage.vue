@@ -152,7 +152,7 @@
   </header>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import {
   Smartphone, PhoneCall, Menu, ScanLine, Search,
@@ -195,9 +195,13 @@ const handleSearch = () => {
   console.log('Đang tìm kiếm:', searchQuery.value)
 }
 
-const selectMobileNav = (name) => {
+const selectMobileNav = (name: string) => {
   activeNav.value = name
   isDrawerOpen.value = false
+}
+
+const openCart = () => {
+  console.log('Open cart')
 }
 </script>
 

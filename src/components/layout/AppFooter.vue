@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { Button } from 'frappe-ui'
 import { MapPin, ArrowUp, QrCode } from 'lucide-vue-next'
 import { ref } from 'vue'

@@ -83,7 +83,7 @@
   </Dialog>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, reactive } from 'vue'
 import { Dialog } from 'frappe-ui'
 import { useHrmData } from '@/composables/useHrmData'
@@ -115,7 +115,7 @@ const form = reactive({
 
 const errorMessage = ref('')
 
-function handleSave({ close }) {
+function handleSave(payload?: { close?: () => void } | Event) {
   if (!form.reason || !form.fromDate || !form.toDate) {
     errorMessage.value = 'Please complete all required fields.'
     return
@@ -123,7 +123,7 @@ function handleSave({ close }) {
 
   const d1 = new Date(form.fromDate)
   const d2 = new Date(form.toDate)
-  const diffTime = Math.abs(d2 - d1)
+  const diffTime = Math.abs(d2.getTime() - d1.getTime())
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1
 
   const newApp = applyLeave({
@@ -140,6 +140,7 @@ function handleSave({ close }) {
   errorMessage.value = ''
 
   emit('submitted', newApp)
+  const close = payload && 'close' in payload ? payload.close : undefined
   if (close) close()
   else isOpen.value = false
 }

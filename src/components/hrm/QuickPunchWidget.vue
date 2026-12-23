@@ -45,7 +45,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { FeatherIcon } from 'frappe-ui'
 import { useHrmData } from '@/composables/useHrmData'

@@ -122,7 +122,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { FeatherIcon } from 'frappe-ui'
 import { useHrmData } from '@/composables/useHrmData'
