@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ChevronRight } from 'lucide-vue-next'
 import { ref } from 'vue'
 import AppFooter from '../../components/layout/AppFooter.vue'

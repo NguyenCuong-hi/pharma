@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useHrmData } from '@/composables/useHrmData'
 import { Button, Dialog, FormControl, Tabs, TextEditor, TextInput } from 'frappe-ui'
 import { computed, reactive, ref, watch } from 'vue'

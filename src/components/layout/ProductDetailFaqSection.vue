@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 
 // Mở sẵn các mục 1, 2, 5 giống như trong hình mẫu

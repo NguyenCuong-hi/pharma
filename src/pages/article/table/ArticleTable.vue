@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ListView } from 'frappe-ui';
 import { reactive, ref } from 'vue'
 

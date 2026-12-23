@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useHrmData } from '@/composables/useHrmData'
 import { Avatar, Badge, Button, ListHeader, ListHeaderItem, ListRow, ListRowItem, ListRows, ListSelectBanner, ListView, TextInput } from 'frappe-ui'
 import { computed, reactive, ref } from 'vue'

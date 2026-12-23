@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { FeatherIcon } from 'frappe-ui'
@@ -224,59 +224,4 @@ const filteredNotifications = computed(() => {
     ></div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { FeatherIcon } from 'frappe-ui'
-import AppIconRail from '@/components/layout/AppIconRail.vue'
-import AppWorkspaceSidebar from '@/components/layout/AppWorkspaceSidebar.vue'
-import AppTopBar from '@/components/layout/AppTopBar.vue'
-import AppBottomBar from '@/components/layout/AppBottomBar.vue'
-import GlobalSearchModal from '@/components/search/GlobalSearchModal.vue'
-import { useNotifications } from '@/composables/useNotifications'
-import { useMenu } from '@/composables/useMenu'
-
-const route = useRoute()
-const { syncWithRoute } = useMenu()
-
-const sidebarOpen = ref(true)
-const mobileDrawerOpen = ref(false)
-const showSearchModal = ref(false)
-const showNotifications = ref(false)
-const activeNotificationTab = ref('all')
-
-const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications()
-
-// Sync active module with current route automatically
-watch(
-  () => route.fullPath,
-  () => {
-    syncWithRoute(route)
-  },
-  { immediate: true }
-)
-
-function onModuleSelected() {
-  sidebarOpen.value = true
-}
-
-function handleToggleSidebar() {
-  if (typeof window !== 'undefined' && window.innerWidth < 768) {
-    mobileDrawerOpen.value = !mobileDrawerOpen.value
-  } else {
-    sidebarOpen.value = !sidebarOpen.value
-  }
-}
-
-const filteredNotifications = computed(() => {
-  if (activeNotificationTab.value === 'unread') {
-    return notifications.value.filter((n) => !n.read)
-  }
-  if (activeNotificationTab.value === 'approvals') {
-    return notifications.value.filter((n) => n.actionRequired)
-  }
-  return notifications.value
-})
-</script>
 

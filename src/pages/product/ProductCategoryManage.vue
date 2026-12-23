@@ -1,10 +1,10 @@
-<script setup>
+<script setup lang="ts">
 import { useHrmData } from '@/composables/useHrmData'
 import { Button, Dialog, FormControl, TextInput, toast } from 'frappe-ui'
 import { computed, reactive, ref } from 'vue'
 import ArticleCategoryTable from '../article/table/ArticleCategoryTable.vue'
-import termApi from '../../services/termApi.js'
-import { checkError } from '../../utils/errorsUtils.js'
+import termApi from '@/services/termApi'
+import { checkError } from '@/utils/errorsUtils'
 const statusFilter = ref('All')
 const showApplyModal = ref(false)
 const { leaveRequests, updateLeaveStatus } = useHrmData()
