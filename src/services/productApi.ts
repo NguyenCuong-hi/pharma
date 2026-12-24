@@ -20,19 +20,19 @@ export interface ApiResponse {
 
 const productApi = {
   create(body: ProductPayload) {
-    return axiosClient.post<ApiResponse>('/api/v1/term/create', body)
+    return axiosClient.post<ApiResponse>('/api/v1/post/create', body)
   },
 
   searchPage(searchDto: SearchPayload){
-    return axiosClient.get<ApiResponse>('/api/v1/term/page', {params: searchDto})
+    return axiosClient.get<ApiResponse>('/api/v1/post/page', {params: searchDto})
   },
 
   getById(id:number){
-    return axiosClient.get<ApiResponse>(`/api/v1/term/${id}`);
+    return axiosClient.get<ApiResponse>(`/api/v1/post/${id}`);
   },
 
   deleteIds(ids: (string | number)[]) {
-    return axiosClient.delete<any, ApiResponse>('/api/v1/term', {
+    return axiosClient.delete<any, ApiResponse>('/api/v1/post', {
       params: { ids },
       paramsSerializer: (queryParams) => {
         const searchParams = new URLSearchParams()

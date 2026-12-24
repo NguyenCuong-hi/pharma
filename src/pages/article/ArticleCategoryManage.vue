@@ -21,6 +21,8 @@ const form = ref({
     termGroup:''
 })
 
+const keyword  = ref('')
+
 const group_columns = reactive([
     { label: 'ID', key: 'id', width: '60px' },
     { label: 'Tên chuyên mục', key: 'name', width: '200px' },
@@ -65,7 +67,7 @@ function openDialog() {
 
             <div class=" flex gap-2">
 
-                <TextInput v-model="query" type="search" placeholder="Search" aria-label="Search"
+                <TextInput v-model="keyword" type="search" placeholder="Search" aria-label="Search"
                     class="w-full max-w-md">
                     <template #prefix>
                         <span class="lucide-search size-4 " aria-hidden="true" />
