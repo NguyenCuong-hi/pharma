@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { POST_STATUS_OPTIONS, TAXONOMY_OPTIONS } from '@/constants/product.js'
-import { Button, Dialog, FormControl, Tabs, TextEditor, toast, useList } from 'frappe-ui'
+import { Button, DatePicker, Dialog, FormControl, Tabs, TextEditor, toast, useList } from 'frappe-ui'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import ProductAttributeTable from './table/ProductAttributeTable.vue'
 import termApi, { SearchPayload } from '@/services/termApi.js'
@@ -11,7 +11,8 @@ import { checkError } from '@/utils/errorsUtils.js'
 import { useRoute } from 'vue-router'
 import postMetaApi from '@/services/postMetaApi.js'
 import { Table } from 'lucide-vue-next'
-
+import imageCompression from 'browser-image-compression'
+import attachmentApi from '@/services/attachmentApi.js'
 interface FormErrors {
     postType?: string
     postTitle?: string
@@ -33,7 +34,7 @@ const errors = computed<FormErrors>(() => {
     if (!form.postTitle.trim()) e.postTitle = 'Email is required.'
     if (!form.postName.trim()) e.postName = 'Email is required.'
     if (!form.postAuthor.trim()) e.postAuthor = 'Email is required.'
-    if (!form.postStatus.trim()) e.postStatus = 'Email is required.'
+    if (!form.postStatus) e.postStatus = 'Email is required.'
     if (!form.postExcerpt.trim()) e.postExcerpt = 'Email is required.'
     if (!form.commentStatus.trim()) e.commentStatus = 'Email is required.'
     return e
@@ -48,7 +49,7 @@ const form = reactive({
     postStatus: '',
     postExcerpt: '',
     commentStatus: '',
-    postDate: '',
+    postDate: new Date().toISOString().split('T')[0],
 })
 const route = useRoute()
 const content = ref('')
@@ -58,7 +59,7 @@ const productId = computed(() => route.params.id as string)
 const itemsResource = ref([])
 const authorResource = ref([])
 const tab = ref(0)
-
+const pendingImages = new Map<string, File>()
 const open = ref(false)
 
 const formDialog = ref({
@@ -94,15 +95,14 @@ const toolbar = [
     'Link',
     'Image',
     {
-    label: 'Insert Table',
-    icon: Table,
-    action: (editor) =>
-      editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
-    isActive: (editor) => editor.isActive('table'),
-  },
+        label: 'Insert Table',
+        icon: Table,
+        action: (editor) =>
+            editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+        isActive: (editor) => editor.isActive('table'),
+    },
 ]
 
-// Thanh công cụ nổi khi bôi đen chữ
 const bubbleToolbar = [
     'Heading 2',
     'Bold',
@@ -190,7 +190,7 @@ async function fetchDataCategory() {
             pageSize: 20,
         }
         const data: any = await termApi.searchPage(body);
-
+        itemsResource.value = data;
 
     } catch (error) {
         console.error('Failed to fetch data:', error)
@@ -213,7 +213,7 @@ async function fetchDataAuthor() {
         }
         const data: any = await userApi.getAllUsers(body);
 
-        const groups: Record<string, any[]> = {}
+        authorResource.value = data;
 
     } catch (error) {
         console.error('Failed to fetch data:', error)
@@ -272,6 +272,93 @@ function openDialog() {
     open.value = true
 }
 
+async function uploadConcurrency<T>(
+    items: T[],
+    limit: number,
+    worker: (item: T) => Promise<void>
+): Promise<void> {
+    const queue = [...items];
+    const workers = Array.from({ length: Math.min(limit, queue.length) }, async () => {
+        while (queue.length > 0) {
+            const item = queue.shift()!;
+            await worker(item);
+        }
+    });
+    await Promise.all(workers);
+}
+
+async function uploadImage(file: File) {
+    let fileUpload: File = file;
+    const isCompress = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+    if (isCompress) {
+        const options = {
+            maxSizeMB: 0.8,
+            maxWidthOrHeight: 1920,
+            useWebWorker: true,
+            fileType: 'image/webp',
+        }
+        fileUpload = await imageCompression(file, options)
+    }
+    const formData = new FormData();
+
+    const uploadFilename = fileUpload.type === 'image/webp' ? file.name.replace(/\.[^/.]+$/, '.webp') : file.name;
+    formData.append('file', fileUpload, uploadFilename)
+
+    const response = await attachmentApi.uploadFiles(formData);
+
+    if (!response) {
+        toast.error('Tải ảnh lên thất bại')
+    }
+    return response.url;
+}
+
+async function replaceRawHtml(rawHtml: string) {
+    const parse = new DOMParser();
+    const doc = parse.parseFromString(rawHtml, 'text/html');
+    const imgElements = Array.from(doc.querySelectorAll('img'));
+
+    const uploadKeyCache = new Set<string>();
+
+    for (const img of imgElements) {
+        const src = img.getAttribute('src');
+        if (src && pendingImages.has(src)) {
+            uploadKeyCache.add(src);
+        }
+    }
+
+    for (const blob of pendingImages.keys()) {
+        if (!uploadKeyCache.has(blob)) {
+            URL.revokeObjectURL(blob);
+            pendingImages.delete(blob);
+        }
+    }
+    if (uploadKeyCache.size === 0) {
+        return doc.body.innerHTML;
+    }
+
+    const uploadedUrlMap = new Map<string, string>();
+
+    const blobs = Array.from(uploadKeyCache);
+    await uploadConcurrency(blobs, 4, async (blob) => {
+        const originalFile = pendingImages.get(blob)!;
+        const newPathFile = await uploadImage(originalFile);
+        uploadedUrlMap.set(blob, newPathFile);
+    })
+
+    for (const img of imgElements) {
+        const src = img.getAttribute('src');
+        if (src && uploadedUrlMap.has(src)) {
+            img.setAttribute('src', uploadedUrlMap.get('src')!)
+        }
+    }
+
+    for (const blobUrl of uploadKeyCache) {
+        URL.revokeObjectURL(blobUrl);
+        pendingImages.delete(blobUrl);
+    }
+
+    return doc.body.innerHTML;
+}
 
 async function onClickPublish() {
 
@@ -282,12 +369,15 @@ async function onClickPublish() {
 
     submitted.value = true
     try {
-        const body = { 
-            ...form, 
-            content: content.value 
-        }
 
-        console.log(body)
+        const finalHtml = await replaceRawHtml(content.value);
+        content.value = finalHtml;
+
+        console.log(finalHtml)
+        const body = {
+            ...form,
+            content: finalHtml
+        }
 
         const result: any = await productApi.create(body)
         if (checkError(result)) {
@@ -328,7 +418,6 @@ async function onClickPublish() {
 
 async function onClickSaveAtribute(meta: any) {
 
-    console.log({ meta })
     if (!meta.metaKey) {
         alert('Vui lòng nhập key thuộc tính')
         return
@@ -398,6 +487,7 @@ watch(productId, (newId) => {
 
 async function handleUpload(file: File) {
     const url = URL.createObjectURL(file)
+    pendingImages.set(url, file)
     return {
         file_name: file.name,
         file_size: file.size,
@@ -449,29 +539,36 @@ const onAuthorSelected = (row: Record<string, any>) => {
                                 @open="fetchDataCategory" @select="onProductSelected" />
 
                             <FormControl v-model="form.postTitle" type="text" label="Tiêu đề sản phẩm"
-                                placeholder="Nhập tiêu đề bài viết" :error="errors.postTitle"  />
+                                placeholder="Nhập tiêu đề bài viết" :error="errors.postTitle" />
 
                             <FormControl v-model="form.postName" type="text" label="Đường dẫn sản phẩm (Slug)"
-                                placeholder="duong-dan-bai-viet" :error="errors.postName"  />
+                                placeholder="duong-dan-bai-viet" :error="errors.postName" />
 
                             <RecordPickerModal v-model="form.postAuthor" label="Người đăng"
                                 placeholder="Nhấn để chọn tài khoản đăng tin" modal-title="Danh sách người đăng"
-                                :error="errors.postAuthor"  :columns="postAuthorColumns"
-                                :rows="authorResource || []" row-key="id" display-field="fullName"
-                                :search-fields="['fullName', 'slug']" @open="fetchDataAuthor"
-                                @select="onAuthorSelected" />
+                                :error="errors.postAuthor" :columns="postAuthorColumns" :rows="authorResource || []"
+                                row-key="id" display-field="fullName" :search-fields="['fullName', 'slug']"
+                                @open="fetchDataAuthor" @select="onAuthorSelected" />
 
                             <div class="flex gap-2 ">
                                 <FormControl v-model="form.postStatus" type="select" label="Trạng thái" class="w-full"
-                                    :options="POST_STATUS_OPTIONS" :error="errors.postStatus"  />
+                                    :options="POST_STATUS_OPTIONS" :error="errors.postStatus" />
 
-                                <FormControl v-model="form.postDate" type="date" label="Ngày xuất bản" class="w-full"
-                                    :error="errors.postDate"  />
+                                <div class="space-y-1.5">
+                                    <label class="block text-xs text-gray-600">
+                                        Ngày xuất bản
+                                    </label>
+                                    <DatePicker v-model="form.postDate" placeholder="Nhập ngày xuất bản" />
+                                    <p v-if="errors.postDate" class="text-xs text-red-600">
+                                        {{ errors.postDate }}
+                                    </p>
+                                </div>
+
                             </div>
 
 
                             <FormControl v-model="form.postExcerpt" type="textarea" label="Tóm tắt sản phẩm" :rows="4"
-                                placeholder="Nhập nội dung tóm tắt ngắn gọn..." :error="errors.postExcerpt"  />
+                                placeholder="Nhập nội dung tóm tắt ngắn gọn..." :error="errors.postExcerpt" />
 
                             <FormControl v-model="form.commentStatus" type="checkbox"
                                 label="Cho phép người đọc bình luận bài viết này" />
