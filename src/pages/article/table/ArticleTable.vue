@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ListView } from 'frappe-ui';
-import { reactive, ref } from 'vue'
+import { PropType, reactive, ref } from 'vue'
 
 const props = defineProps(
     {
@@ -30,23 +30,45 @@ const props = defineProps(
         baseRoute:{
             type: String,
             default:'/detail'
-        }
+        },
+        options: {
+            type: Object as PropType<Record<string, any>>,
+            default: () => ({}),
+        },
 
     }
 )
 
-const selectedRow = defineModel('selected', {default: () => new Set()})
+const emit = defineEmits<{
+    (e: 'rowClick', row: any): void
+}>()
 
+const selectedRow = defineModel<Set<string | number>>('selected', {
+    default: () => new Set(),
+})
+
+function handleCreateProduct(){
+
+}
 
 </script>
 
 <template>
 
     <ListView class="h-full" :columns="props.cols" :rows="props.rows" :options="{
-        getRowRoute: (row) => `${props.baseRoute}/${row.id}`,
+        onRowClick: (row: any) => emit('rowClick', row),
         selectable: true,
         showTooltip: true,
         resizeColumn: true,
+        emptyState: {
+            title: 'No records found',
+            description: 'Create a new record to get started',
+            button: {
+                label: 'New Record',
+                variant: 'solid',
+                onClick: () => handleCreateProduct(),
+            },
+        },
         
     }" row-key="id"
     v-model:selections="selectedRow"

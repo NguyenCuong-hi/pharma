@@ -1,50 +1,56 @@
 <script setup lang="ts">
-import { useHrmData } from '@/composables/useHrmData'
-import { Avatar, Badge, Button, ListHeader, ListHeaderItem, ListRow, ListRowItem, ListRows, ListSelectBanner, ListView, TextInput } from 'frappe-ui'
-import { computed, reactive, ref } from 'vue'
-import ArticleTable from '@/pages/article/table/ArticleTable.vue'
+import articleApi from '@/services/articleApi'
+import commentApi from '@/services/commentApi'
+import { SearchPayload } from '@/services/termApi'
+import { Avatar, Badge, Button, ListHeader, ListHeaderItem, ListRow, ListRowItem, ListRows, ListSelectBanner, ListView, TextInput, toast } from 'frappe-ui'
 import { Pane, Splitpanes } from 'splitpanes'
-const statusFilter = ref('All')
-const showApplyModal = ref(false)
-const { leaveRequests, updateLeaveStatus } = useHrmData()
+import { nextTick, onMounted, reactive, ref } from 'vue'
 
-const filteredLeaves = computed(() => {
-    if (statusFilter.value === 'All') return leaveRequests.value
-    return leaveRequests.value.filter((l) => l.status === statusFilter.value)
-})
-
-const custom_columns = reactive([
-    { label: 'Name', key: 'name', width: 3, icon: 'lucide-user' },
-    { label: 'Email', key: 'email', width: '200px', icon: 'lucide-at-sign' },
-    { label: 'Role', key: 'role', icon: 'lucide-users' },
-    { label: 'Status', key: 'status', icon: 'lucide-check-circle' },
+const articleColumns = reactive([
+    { label: 'ID', key: 'id', width: '60px' },
+    { label: 'Đường dẫn', key: 'postName', width: '200px' },
+    { label: 'Tiêu đề bài viết', key: 'postTitle', width: '280px' },
+    { label: 'Tóm tắt', key: 'postExcerpt', width: '320px' },
+    { label: 'Trạng thái', key: 'postStatus', width: '110px' },
+    { label: 'Người đăng', key: 'postAuthor', width: '150px' },
+    { label: 'Ngày xuất bản', key: 'postDate', width: '130px' },
+    { label: 'Ngày chỉnh sửa bài viết', key: 'postModified', width: '170px' },
+    { label: 'Phân loại bài viết', key: 'postType', width: '140px' },
+    { label: 'Bật tắt bình luận', key: 'commentStatus', width: '140px' },
+    { label: 'Tổng số bình luận', key: 'commentCount', width: '150px' },
 ])
 
-const custom_rows = [
+const usersColumns = reactive([
+    { label: 'ID', key: 'id', width: '60px' },
+    { label: 'Email', key: 'email', width: '200px' },
+    { label: 'Họ và tên', key: 'fullName', width: '280px' },
+    { label: 'Số điện thoại', key: 'phoneNumber', width: '320px' },
+    { label: 'Trạng thái', key: 'status', width: '110px' },
+    { label: 'Bình luận cuối', key: 'lastComment', width: '150px' },
+])
+
+const userRows = ref([
     {
         id: 1,
-        name: {
-            label: 'John Doe',
-            image: 'https://avatars.githubusercontent.com/u/499550',
-        },
         email: 'john@doe.com',
-        status: { label: 'Active', bg_color: 'bg-surface-green-3' },
-        role: { label: 'Developer', color: 'green' },
+        fullName: 'Jonny Nguyen',
+        phoneNumber: '0987231311',
+        status: 'Đã trả lời',
+        lastComment: ''
     },
     {
         id: 2,
-        name: {
-            label: 'Jane Doe',
-            image: 'https://avatars.githubusercontent.com/u/499120',
-        },
-        email: 'jane@doe.com',
-        status: { label: 'Inactive', bg_color: 'bg-surface-red-7' },
-        role: { label: 'HR', color: 'red' },
+        email: 'john@doe.com',
+        fullName: 'Jonny Nguyen',
+        phoneNumber: '0987231311',
+        status: 'Đã trả lời',
+        lastComment: '',
     },
-]
+])
 
 const newMessage = ref('')
 const chatContainer = ref(null)
+const keyword = ref('')
 
 const messages = ref([
     { sender: 'bot', text: 'Xin chào! Tôi có thể giúp gì cho bạn?' },
@@ -67,6 +73,75 @@ const sendMessage = async () => {
         chatContainer.value.scrollTop = chatContainer.value.scrollHeight
     }
 }
+
+const isLoading = ref(false)
+const articleResource = ref([])
+
+async function fetchDataArticle() {
+    try {
+        if (isLoading.value === true) {
+            toast.error('Đang xử lý, vui lòng chờ.')
+        }
+
+        const body: SearchPayload = {
+            keyword: keyword.value || null,
+            pageIndex: 1,
+            pageSize: 20,
+        }
+        const data: any = await articleApi.searchPage(body);
+
+        articleResource.value = data;
+
+    } catch (error) {
+        console.error('Failed to fetch data:', error)
+    }
+    finally {
+        isLoading.value === false
+    }
+}
+
+onMounted(() => {
+    fetchDataArticle()
+})
+
+async function handleCickArticle(row: any) {
+    console.log(row)
+
+    try {
+        if (isLoading.value === true) {
+            toast.error('Đang xử lý, vui lòng chờ.')
+        }
+        if (row && row.id) {
+            const response = await articleApi.getListUserCommentByPostId(row.id);
+            userRows.value = response.data;
+        }
+    } catch (e) {
+        console.log(e)
+    }
+    finally {
+        isLoading.value = false
+    }
+}
+
+async function handleCickUser(row: any) {
+
+    console.log(row)
+
+    try {
+        if (isLoading.value === true) {
+            toast.error('Đang xử lý, vui lòng chờ.')
+        }
+        if (row && row.id) {
+            const response = await commentApi.getCommentByUser(row.id);
+            messages.value = response.data;
+        }
+    } catch (e) {
+        console.log(e)
+    }
+    finally {
+        isLoading.value = false
+    }
+}
 </script>
 
 <template>
@@ -77,35 +152,34 @@ const sendMessage = async () => {
 
             <div class=" flex gap-2">
 
-                <TextInput v-model="query" type="search" placeholder="Search" aria-label="Search"
+                <TextInput v-model="keyword" type="search" placeholder="Search" aria-label="Search"
                     class="w-full max-w-md">
                     <template #prefix>
                         <span class="lucide-search size-4 " aria-hidden="true" />
                     </template>
                 </TextInput>
                 <Button variant="solid" theme="gray" size="sm" label="Tìm kiếm" />
-                <Button variant="solid" theme="gray" size="sm" label="Tạo bài viết mới" />
-                <Button variant="solid" theme="gray" size="sm" label="Ẩn bài viết" />
+
             </div>
         </div>
 
         <splitpanes class="default-theme h-full ">
             <pane min-size="20" size="30">
-                <ListView class="h-full" :columns="custom_columns" :rows="custom_rows" :options="{
-                    onRowClick: (row) => console.log(row),
+                <ListView class="h-full" :columns="articleColumns" :rows="articleResource" :options="{
+                    onRowClick: (row: any) => handleCickArticle(row),
                     selectable: true,
                     showTooltip: true,
                     resizeColumn: true,
                 }" row-key="id">
                     <ListHeader>
-                        <ListHeaderItem v-for="column in custom_columns" :key="column.key" :item="column">
+                        <ListHeaderItem v-for="column in articleColumns" :key="column.key" :item="column">
                             <template #prefix="{ item }">
                                 <span class="size-4" :class="item.icon" />
                             </template>
                         </ListHeaderItem>
                     </ListHeader>
                     <ListRows>
-                        <ListRow v-for="row in custom_rows" :key="row.id" v-slot="{ column, item }" :row="row">
+                        <ListRow v-for="row in articleResource" :key="row.id" v-slot="{ column, item }" :row="row">
                             <ListRowItem :item="item" :align="column.align">
                                 <template #prefix>
                                     <div v-if="column.key === 'status'" class="h-3 w-3 rounded-full"
@@ -131,21 +205,21 @@ const sendMessage = async () => {
             <pane>
                 <splitpanes horizontal>
                     <pane size="70">
-                        <ListView class="h-full" :columns="custom_columns" :rows="custom_rows" :options="{
-                            onRowClick: (row) => console.log(row),
+                        <ListView class="h-full" :columns="usersColumns" :rows="userRows" :options="{
+                            onRowClick: (row: any) => handleCickUser(row),
                             selectable: true,
                             showTooltip: true,
                             resizeColumn: true,
                         }" row-key="id">
                             <ListHeader>
-                                <ListHeaderItem v-for="column in custom_columns" :key="column.key" :item="column">
+                                <ListHeaderItem v-for="column in usersColumns" :key="column.key" :item="column">
                                     <template #prefix="{ item }">
                                         <span class="size-4" :class="item.icon" />
                                     </template>
                                 </ListHeaderItem>
                             </ListHeader>
                             <ListRows>
-                                <ListRow v-for="row in custom_rows" :key="row.id" v-slot="{ column, item }" :row="row">
+                                <ListRow v-for="row in userRows" :key="row.id" v-slot="{ column, item }" :row="row">
                                     <ListRowItem :item="item" :align="column.align">
                                         <template #prefix>
                                             <div v-if="column.key === 'status'" class="h-3 w-3 rounded-full"
@@ -171,27 +245,24 @@ const sendMessage = async () => {
                     <pane size="30">
                         <div class="flex flex-col h-full bg-white">
 
-                            <!-- 1. Header ô chat (Cố định ở trên) -->
                             <div
                                 class="px-4 py-2.5 border-b border-gray-200 flex items-center justify-between shrink-0">
                                 <span class="font-semibold text-sm text-gray-700">Trợ lý AI / Chat</span>
                                 <span class="text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded-full">Online</span>
                             </div>
 
-                            <!-- 2. Danh sách tin nhắn (Tự giãn hết khoảng trống và có thanh cuộn riêng) -->
                             <div ref="chatContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50/50">
                                 <div v-for="(msg, index) in messages" :key="index" class="flex"
                                     :class="msg.sender === 'user' ? 'justify-end' : 'justify-start'">
                                     <div class="max-w-[80%] px-3 py-2 rounded-2xl text-sm leading-relaxed" :class="msg.sender === 'user'
-                                            ? 'bg-blue-600 text-white rounded-br-sm'
-                                            : 'bg-white border border-gray-200 text-gray-800 rounded-bl-sm shadow-xs'
+                                        ? 'bg-blue-600 text-white rounded-br-sm'
+                                        : 'bg-white border border-gray-200 text-gray-800 rounded-bl-sm shadow-xs'
                                         ">
                                         {{ msg.text }}
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- 3. Khung nhập tin nhắn (Cố định ở đáy) -->
                             <form @submit.prevent="sendMessage"
                                 class="p-3 border-t border-gray-200 bg-white flex gap-2 shrink-0">
                                 <input v-model="newMessage" type="text" placeholder="Nhập tin nhắn..."

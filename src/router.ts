@@ -60,6 +60,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/product/ProductDetailsManage.vue'),
   },
   {
+    path: '/admin/product/publish/:id',
+    meta: { layout: 'admin' },
+    name: 'Chi tiết thông tin sản phẩm',
+    component: () => import('@/pages/product/ProductDetailsManage.vue'),
+  },
+  {
     path: '/admin/article',
     name: 'Quản lý bài đăng',
     meta: { layout: 'admin' },

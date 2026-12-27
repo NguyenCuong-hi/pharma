@@ -1,60 +1,49 @@
 <script setup lang="ts">
-import { useHrmData } from '@/composables/useHrmData'
-import { Button, Dialog, FormControl, TextInput, toast } from 'frappe-ui'
-import { computed, reactive, ref } from 'vue'
+import { Badge, BadgeProps, Button, Dialog, FormControl, MultiSelect, TextInput, toast } from 'frappe-ui'
+import { onMounted, reactive, ref } from 'vue'
 import ArticleCategoryTable from '../article/table/ArticleCategoryTable.vue'
-import termApi, { ApiResponse } from '@/services/termApi'
+import termApi, { SearchPayload } from '@/services/termApi'
 import { checkError } from '@/utils/errorsUtils'
-const statusFilter = ref('All')
-const showApplyModal = ref(false)
-const { leaveRequests, updateLeaveStatus } = useHrmData()
+import { TAXONOMY_OPTIONS } from '@/constants/product.js'
 
-const filteredLeaves = computed(() => {
-    if (statusFilter.value === 'All') return leaveRequests.value
-    return leaveRequests.value.filter((l) => l.status === statusFilter.value)
-})
-
-const query = ref('')
+const keyword = ref('')
 
 const open = ref(false)
+const openDelete = ref(false)
+
+const selectedRows = ref<Set<string | number>>(new Set())
 
 const form = ref({
-    termId:'',
+    termId: '',
     name: '',
     slug: '',
     termGroup: '',
-    taxonomy: '',
+    taxonomy: [],
     description: '',
     parent: ''
+
 })
 
 const group_columns = reactive([
-    { label: 'ID', key: 'id', width: '60px' },
+    { label: 'ID', key: 'termId', width: '60px' },
     { label: 'Chuyên mục sản phẩm', key: 'name', width: '200px' },
     { label: 'Thẻ tên chuyên mục sản phẩm', key: 'slug', width: '280px' },
     { label: 'Nhóm chuyên mục', key: 'termGroup', width: '280px' },
 
 ])
 
+type Tag = {
+    label: string
+    value: string
+    theme: BadgeProps['theme']
+}
 
-const grouped_rows = ref([
-    {
-        id: 2,
-        name: 'Thực phẩm chức năng',
-        slug: 'thuc-pham-chuc-nang',
-        termGroup: '',
-
-    },
-    {
-        id: 3,
-        name: 'Sữa',
-        slug: 'sua',
-        termGroup: '',
-
-    }
-])
-
+const isLoading = ref(false)
+const items = ref<any[]>([])
+const total = ref(0)
+const tags = ref<string[]>([])
 const isSubmitting = ref(false)
+const editingRecord = ref<any>(null)
 
 async function submit() {
     if (!form.value.termGroup) {
@@ -66,7 +55,7 @@ async function submit() {
     try {
         const body = { ...form.value }
 
-        const result : any = await termApi.createTerm(body)
+        const result: any = await termApi.create(body)
         if (checkError(result)) {
             toast.error(result.message)
             return
@@ -74,7 +63,7 @@ async function submit() {
 
         toast.success('Post archived')
         resetForm();
-        
+
 
     } catch (e) {
         toast.error('Có lỗi xảy ra, vui lòng thử lại!')
@@ -86,26 +75,119 @@ async function submit() {
 function resetForm() {
     form.value.name = '';
     form.value.slug = '';
-    form.value.taxonomy = '';
+    form.value.taxonomy = [''];
     form.value.description = '';
-    form.value.termGroup = ''; // Reset lại form
+    form.value.termGroup = '';
 
 }
 
-const optionsTaxonomy = [
-    {
-        label: 'Sản phẩm',
-        value: '1'
-    },
-    {
-        label: 'Blog',
-        value: '2'
-    },
-]
+function removeTag(value: string | number) {
+    tags.value = tags.value.filter((v) => v !== value)
+}
+
+async function fetchData() {
+    try {
+        if (isLoading.value === true) {
+            toast.error('Đang xử lý, vui lòng chờ.')
+        }
+        isLoading.value = true
+
+        const body: SearchPayload = {
+            keyword: keyword.value || null,
+            pageIndex: 1,
+            pageSize: 20,
+        }
+
+        const res: any = await termApi.searchPage(body)
+        if (checkError(res)) {
+            toast.error(res.message || 'Đã có lỗi xảy ra, thử lại.')
+            return
+        }
+
+        const { records = [], totalCount = 0 } = res.data || {}
+        items.value = records
+        total.value = totalCount
+    } catch (e) {
+        console.error(e)
+        toast.error('Không thể tải dữ liệu, vui lòng thử lại.')
+    } finally {
+        isLoading.value = false
+    }
+}
+
+onMounted(() => {
+    fetchData()
+})
+
+
+
+function handleOpenModal(row: any) {
+    editingRecord.value = { ...row }
+    open.value = true
+    getById()
+}
+
+async function getById() {
+    try {
+
+        isLoading.value = true
+
+        const id = editingRecord.value.termId;
+
+        const res: any = await termApi.getById(id)
+        if (checkError(res)) {
+            toast.error(res.message || 'Đã có lỗi xảy ra, thử lại.')
+            return
+        }
+
+        const { records, totalCount = 0 } = res.data || {}
+        form.value.termId = records.value.termId;
+        form.value.name = records.value.name;
+        form.value.slug = records.value.slug;
+        form.value.taxonomy = records.taxonomy;
+        form.value.description = records.description;
+        form.value.termGroup = records.termGroup;
+    } catch (e) {
+        console.error(e)
+        toast.error('Không thể tải dữ liệu, vui lòng thử lại.')
+    } finally {
+        isLoading.value = false
+    }
+}
 
 
 function openDialog() {
     open.value = true
+}
+
+function openDeleteDialog() {
+    openDelete.value = true
+}
+
+
+async function handleDelete() {
+    deleteByIds()
+}
+
+async function deleteByIds() {
+    try {
+
+        isLoading.value = true
+        const ids = Array.from(selectedRows.value)
+
+        const res: any = await termApi.deleteIds(ids)
+        if (checkError(res)) {
+            toast.error(res.message || 'Đã có lỗi xảy ra, thử lại.')
+            return
+        }
+
+        selectedRows.value = null
+    } catch (e) {
+        console.error(e)
+        toast.error('Không thể tải dữ liệu, vui lòng thử lại.')
+    } finally {
+        isLoading.value = false
+    }
 }
 
 </script>
@@ -118,17 +200,23 @@ function openDialog() {
 
             <div class=" flex gap-2">
 
-                <TextInput v-model="query" type="search" placeholder="Search" aria-label="Search"
+                <TextInput v-model="keyword" type="search" placeholder="Search" aria-label="Search"
                     class="w-full max-w-md">
                     <template #prefix>
                         <span class="lucide-search size-4 " aria-hidden="true" />
                     </template>
                 </TextInput>
-                <Button variant="solid" theme="gray" size="sm" label="Tìm kiếm" />
+                <Button variant="solid" theme="gray" size="sm" label="Tìm kiếm" @click="fetchData" />
                 <Button variant="solid" theme="gray" size="sm" label="Tạo chuyên mục sản phẩm" @click="openDialog" />
+                <Button variant="solid" theme="red" size="sm" label="Xóa" @click="openDeleteDialog" />
             </div>
         </div>
-        <ArticleCategoryTable :row="grouped_rows" :columns="group_columns" base-route="/" />
+        <ArticleCategoryTable :row="items" :columns="group_columns" base-route="/" :options="{
+            selectable: true,
+            showTooltip: true,
+            resizeColumn: true,
+            
+        }" v-on:row-click="handleOpenModal" v-model:selected="selectedRows" />
 
 
 
@@ -144,32 +232,86 @@ function openDialog() {
             ],
         }">
             <template #body-content>
-                <form class="w-full flex flex-col gap-3 [&_select]:w-full" @submit.prevent="submit">
-                    <FormControl v-model="form.name" type="text" label="Tên chuyên mục"
-                        placeholder="Nhập tên chuyên mục" required />
+                <form class="w-full flex flex-col gap-4 [&_select]:w-full" @submit.prevent="submit">
 
-                    <FormControl v-model="form.slug" type="text" label="Đường dẫn (Slug)"
-                        placeholder="duong-dan-chuyen-muc" required />
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <FormControl v-model="form.name" type="text" label="Tên chuyên mục"
+                            placeholder="Nhập tên chuyên mục" required />
 
-                    <FormControl v-model="form.termGroup" type="text" label="Nhóm danh mục"
-                        placeholder="Nhóm danh mục" />
-                    <div class="flex gap-3">
-                        <FormControl v-model="form.taxonomy" type="select" :options="optionsTaxonomy"
-                            label="Phân loại chuyên mục" placeholder="Chọn phân loại danh mục" />
-
-                        <FormControl v-model="form.parent" type="select" :options="optionsTaxonomy" clear
-                            label="Chuyên mục cha" placeholder="Chọn chuyên mục cha" />
+                        <FormControl v-model="form.slug" type="text" label="Đường dẫn (Slug)"
+                            placeholder="duong-dan-chuyen-muc" required />
                     </div>
 
-                    <FormControl v-model="form.description" type="text" label="Mô tả chuyên mục"
-                        placeholder="Nhập mô tả chuyên mục" />
+
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <FormControl v-model="form.termGroup" type="text" label="Nhóm danh mục"
+                            placeholder="Nhập nhóm danh mục" />
+
+                        <FormControl v-model="form.parent" type="select" :options="items" clear label="Chuyên mục cha"
+                            placeholder="Chọn chuyên mục cha" />
+                    </div>
 
 
+                    <div class="flex flex-col gap-1.5">
+                        <label class="block text-xs font-medium text-ink-gray-5">
+                            Phân loại chuyên mục
+                        </label>
+
+                        <MultiSelect v-model="form.taxonomy" :options="TAXONOMY_OPTIONS">
+                            <template #trigger="{ open, selectedOptions }">
+                                <button type="button" :data-state="open ? 'open' : 'closed'"
+                                    class="flex w-full min-h-[30px] cursor-pointer items-center gap-1.5 rounded bg-surface-gray-2 px-2 py-1 text-left text-base transition-colors hover:bg-surface-gray-3 border border-transparent focus:border-outline-gray-4 focus:bg-surface-white focus:outline-none data-[state=open]:border-outline-gray-4 data-[state=open]:bg-surface-white">
+                                    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+                                        <Badge v-for="option in selectedOptions" :key="option.value"
+                                            :theme="(option as Tag).theme" size="sm">
+                                            {{ option.label }}
+                                            <template #suffix>
+                                                <span role="button" tabindex="-1"
+                                                    class="-mr-0.5 inline-flex cursor-pointer items-center justify-center rounded p-0.5 opacity-70 hover:opacity-100"
+                                                    @click.stop="removeTag(option.value)" @pointerdown.stop>
+                                                    <span class="lucide-x size-3" />
+                                                </span>
+                                            </template>
+                                        </Badge>
+
+                                        <span v-if="!selectedOptions.length" class="px-0.5 text-base text-ink-gray-4">
+                                            Chọn phân loại chuyên mục…
+                                        </span>
+                                    </div>
+
+                                    <span :class="[
+                                        'lucide-chevron-down size-4 shrink-0 text-ink-gray-4 transition-transform duration-150',
+                                        open && 'rotate-180',
+                                    ]" />
+                                </button>
+                            </template>
+                        </MultiSelect>
+                    </div>
 
 
+                    <FormControl v-model="form.description" type="textarea" :rows="3" label="Mô tả chuyên mục"
+                        placeholder="Nhập mô tả chi tiết cho chuyên mục..." />
                 </form>
+
+
             </template>
         </Dialog>
+
+        <Dialog v-model="openDelete" :options="{
+            title: 'Xác nhận xóa bản ghi ?',
+            message: 'This will permanently remove the project. This action cannot be undone.',
+            size: 'md',
+            actions: [
+                { label: 'Hủy' },
+                {
+                    label: 'Xóa',
+                    variant: 'solid',
+                    theme: 'red',
+                    onClick: handleDelete,
+                },
+            ],
+        }" />
+
 
 
     </div>
