@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Badge, BadgeProps, Button, Dialog, FormControl, MultiSelect, TextInput, toast } from 'frappe-ui'
-import { onMounted, reactive, ref } from 'vue'
+import { Badge, BadgeProps, Button, Dialog, FormControl, MultiSelect, TextInput, Toast, toast } from 'frappe-ui'
+import { computed, onMounted, reactive, ref } from 'vue'
 import ArticleCategoryTable from '../article/table/ArticleCategoryTable.vue'
 import termApi, { SearchPayload } from '@/services/termApi'
 import { checkError } from '@/utils/errorsUtils'
@@ -46,14 +46,14 @@ const isSubmitting = ref(false)
 const editingRecord = ref<any>(null)
 
 async function submit() {
-    if (!form.value.termGroup) {
-        alert('Vui lòng chọn phân loại chuyên mục!')
+    if (!form.value.name) {
+        alert('Bắt buộc nhập tên chuyên mục.')
         return
     }
 
     isSubmitting.value = true
     try {
-        const body = { ...form.value }
+        const body = [{ ...form.value }]
 
         const result: any = await termApi.create(body)
         if (checkError(result)) {
@@ -61,7 +61,8 @@ async function submit() {
             return
         }
 
-        toast.success('Post archived')
+        toast.success('Thêm mới thành công.')
+        fetchData();
         resetForm();
 
 
@@ -104,14 +105,16 @@ async function fetchData() {
             return
         }
 
-        const { records = [], totalCount = 0 } = res.data || {}
-        items.value = records
-        total.value = totalCount
+        const { content = [], totalElements = 0, totalPages = 0 } = res || {}
+        items.value = content
+        total.value = totalElements
+
     } catch (e) {
         console.error(e)
         toast.error('Không thể tải dữ liệu, vui lòng thử lại.')
     } finally {
         isLoading.value = false
+
     }
 }
 
@@ -131,6 +134,7 @@ async function getById() {
     try {
 
         isLoading.value = true
+        resetForm();
 
         const id = editingRecord.value.termId;
 
@@ -140,13 +144,12 @@ async function getById() {
             return
         }
 
-        const { records, totalCount = 0 } = res.data || {}
-        form.value.termId = records.value.termId;
-        form.value.name = records.value.name;
-        form.value.slug = records.value.slug;
-        form.value.taxonomy = records.taxonomy;
-        form.value.description = records.description;
-        form.value.termGroup = records.termGroup;
+        form.value.termId = res.termId;
+        form.value.name = res.name;
+        form.value.slug = res.slug;
+        form.value.taxonomy = res.taxonomy;
+        form.value.description = res.description;
+        form.value.termGroup = res.termGroup;
     } catch (e) {
         console.error(e)
         toast.error('Không thể tải dữ liệu, vui lòng thử lại.')
@@ -157,6 +160,7 @@ async function getById() {
 
 
 function openDialog() {
+    resetForm()
     open.value = true
 }
 
@@ -180,15 +184,25 @@ async function deleteByIds() {
             toast.error(res.message || 'Đã có lỗi xảy ra, thử lại.')
             return
         }
+        fetchData()
+        toast.success('Xóa dữ liệu thành công.')
 
         selectedRows.value = null
     } catch (e) {
         console.error(e)
         toast.error('Không thể tải dữ liệu, vui lòng thử lại.')
     } finally {
+        openDelete.value = false
         isLoading.value = false
     }
 }
+
+const dataParent = computed(() => {
+    return (items.value || []).map(v => ({
+        label: v.name,
+        value: v.termId
+    }))
+})
 
 </script>
 
@@ -215,7 +229,7 @@ async function deleteByIds() {
             selectable: true,
             showTooltip: true,
             resizeColumn: true,
-            
+
         }" v-on:row-click="handleOpenModal" v-model:selected="selectedRows" />
 
 
@@ -247,8 +261,8 @@ async function deleteByIds() {
                         <FormControl v-model="form.termGroup" type="text" label="Nhóm danh mục"
                             placeholder="Nhập nhóm danh mục" />
 
-                        <FormControl v-model="form.parent" type="select" :options="items" clear label="Chuyên mục cha"
-                            placeholder="Chọn chuyên mục cha" />
+                        <FormControl v-model="form.parent" type="select" :options="dataParent" clear
+                            label="Chuyên mục cha" placeholder="Chọn chuyên mục cha" />
                     </div>
 
 

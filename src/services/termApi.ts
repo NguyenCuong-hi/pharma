@@ -25,7 +25,7 @@ export interface ApiResponse {
 
 const termApi = {
 
-  create(body: TermPayload) {
+  create(body: TermPayload []) {
     return axiosClient.post<ApiResponse>('/api/v1/term/create', body)
   },
 
@@ -37,9 +37,9 @@ const termApi = {
     return axiosClient.get<ApiResponse>(`/api/v1/term/${id}`);
   },
 
-  deleteIds(ids: (string | number)[]) {
-    return axiosClient.delete<any, ApiResponse>('/api/v1/term', {
-      params: { ids },
+  deleteIds(id: (string | number)[]) {
+    return axiosClient.delete<any, ApiResponse>('/api/v1/term/ids', {
+      params: { id },
       paramsSerializer: (queryParams) => {
         const searchParams = new URLSearchParams()
         Object.entries(queryParams || {}).forEach(([key, value]) => {

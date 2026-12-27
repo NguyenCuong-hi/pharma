@@ -46,6 +46,7 @@ const form = reactive({
     postTitle: '',
     postName: '',
     postAuthor: '',
+    postAuthorId: '',
     postStatus: '',
     postExcerpt: '',
     commentStatus: '',
@@ -190,7 +191,7 @@ async function fetchDataCategory() {
             pageSize: 20,
         }
         const data: any = await termApi.searchPage(body);
-        itemsResource.value = data;
+        itemsResource.value = data.content || [];
 
     } catch (error) {
         console.error('Failed to fetch data:', error)
@@ -213,7 +214,7 @@ async function fetchDataAuthor() {
         }
         const data: any = await userApi.getAllUsers(body);
 
-        authorResource.value = data;
+        authorResource.value = data.content || [];
 
     } catch (error) {
         console.error('Failed to fetch data:', error)
@@ -497,11 +498,17 @@ async function handleUpload(file: File) {
 
 const onProductSelected = (row: Record<string, any>) => {
     console.log('Bản ghi đã chọn:', row)
+
+    form.postType = row.name;
+    form.postTypeId =  row.termId;
     // form.itemCode = row.name
 }
 
 const onAuthorSelected = (row: Record<string, any>) => {
     console.log('Bản ghi đã chọn:', row)
+
+    form.postAuthor = row.name;
+    form.postAuthorId = row.id;
     // form.itemCode = row.name
 }
 
