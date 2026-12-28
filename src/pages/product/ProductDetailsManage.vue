@@ -52,7 +52,8 @@ const errors = computed<FormErrors>(() => {
 
 const form = reactive({
     id: 0,
-    postTypeId: 0,
+    termId: 0,
+    term: '',
     postType: '',
     postTitle: '',
     postName: '',
@@ -236,6 +237,8 @@ async function fetchProductById(productId: any) {
 
         const data: any = await productApi.getById(productId);
         const {
+            term,
+            termId,
             postType,
             postTypeId,
             postTitle,
@@ -250,6 +253,8 @@ async function fetchProductById(productId: any) {
 
         } = data;
         setValueForm(
+            term,
+            termId,
             postType,
             postTitle,
             postName,
@@ -257,8 +262,7 @@ async function fetchProductById(productId: any) {
             postStatus,
             postExcerpt,
             commentStatus,
-            postDate,
-            postTypeId
+            postDate
         )
         content.value = postContent;
         metaResources.value = metaDatas || [];
@@ -435,10 +439,13 @@ async function onClickPublish() {
             postExcerpt,
             commentStatus,
             postDate,
-            postTypeId
+            term,
+            termId,
 
         } = result;
         setValueForm(
+            term,
+            termId,
             postType,
             postTitle,
             postName,
@@ -447,7 +454,7 @@ async function onClickPublish() {
             postExcerpt,
             commentStatus,
             postDate,
-            postTypeId
+            
         )
 
         toast.success('Lưu thành công.')
@@ -503,6 +510,7 @@ async function onClickSaveAtribute(meta: any) {
 }
 
 function setValueForm(
+    term: string,
     postType: string,
     postTitle: string,
     postName: string,
@@ -511,12 +519,12 @@ function setValueForm(
     postExcerpt: string,
     commentStatus: string,
     postDate: string,
-    postTypeId: number,
+    termId: number,
 ) {
     resetForm();
 
-    form.postType = postType;
-    form.postTypeId = postTypeId;
+    form.term = term;
+    form.termId = termId;
     form.postName = postName;
     form.postTitle = postTitle;
     form.postAuthor = postAuthor;
@@ -547,8 +555,8 @@ async function handleUpload(file: File) {
 
 const onProductSelected = (row: Record<string, any>) => {
 
-    form.postType = row.name;
-    form.postTypeId = row.termId;
+    form.term = row.name;
+    form.termId = row.termId;
 }
 
 const onAuthorSelected = (row: Record<string, any>) => {
@@ -557,6 +565,8 @@ const onAuthorSelected = (row: Record<string, any>) => {
 }
 
 function resetForm() {
+    form.term = '';
+    form.termId = 0;
     form.postType = '';
     form.postName = '';
     form.postTitle = '';
@@ -652,7 +662,7 @@ async function deleteByIds() {
                     <div v-show="tab === 0" class="w-full flex flex-col lg:flex-row gap-2 items-start">
 
                         <div class="w-full lg:w-80 shrink-0 flex flex-col gap-3">
-                            <RecordPickerModal v-model="form.postType" label="Danh mục sản phẩm"
+                            <RecordPickerModal v-model="form.term" label="Danh mục sản phẩm"
                                 placeholder="Nhấn để chọn danh mục sản phẩm" modal-title="Danh mục sản phẩm"
                                 :error="errors.postType" required :columns="postTypeColumns" :rows="itemsResource || []"
                                 row-key="id" display-field="item_name" :search-fields="['name', 'slug']"
