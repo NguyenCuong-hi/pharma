@@ -31,9 +31,13 @@ const postMetaApi = {
     return axiosClient.get<ApiResponse>(`/api/v1/post-meta/${id}`);
   },
 
-  deleteIds(ids: (string | number)[]) {
-    return axiosClient.delete<any, ApiResponse>('/api/v1/post-meta', {
-      params: { ids },
+  getAllByPostId(postId:number){
+    return axiosClient.get<ApiResponse>(`/api/v1/post-meta/post/${postId}`);
+  },
+
+  deleteIds(id: (string | number)[]) {
+    return axiosClient.delete<any, ApiResponse>('/api/v1/post-meta/ids', {
+      params: { id },
       paramsSerializer: (queryParams) => {
         const searchParams = new URLSearchParams()
         Object.entries(queryParams || {}).forEach(([key, value]) => {

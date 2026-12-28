@@ -58,7 +58,7 @@ const attachmentApi = {
 
 
 uploadFiles(formData: FormData): Promise<AttachmentResponse> {
-  return axiosClient.post('/common-service/api/v1/attachment/upload/files', formData, 
+  return axiosClient.post('/api/v1/attachment/upload/content', formData, 
     {
       headers: {
         'Content-Type' : 'multipart/form-data'

@@ -13,6 +13,9 @@ import postMetaApi from '@/services/postMetaApi.js'
 import { Table } from 'lucide-vue-next'
 import imageCompression from 'browser-image-compression'
 import attachmentApi from '@/services/attachmentApi.js'
+import { toBackendDateTime } from '@/utils/dateUtils.js'
+import router from '@/router.js'
+import { toSlug } from '@/utils/stringUtils.js'
 interface FormErrors {
     postType?: string
     postTitle?: string
@@ -25,6 +28,13 @@ interface FormErrors {
 
 }
 
+interface PostMetaItem {
+    id?: number | null;
+    metaKey: string;
+    metaValue: string;
+    postId?: number;
+}
+
 const errors = computed<FormErrors>(() => {
     if (!submitted.value) return {}
 
@@ -33,7 +43,7 @@ const errors = computed<FormErrors>(() => {
     if (!form.postType.trim()) e.postType = 'Full name is required.'
     if (!form.postTitle.trim()) e.postTitle = 'Email is required.'
     if (!form.postName.trim()) e.postName = 'Email is required.'
-    if (!form.postAuthor.trim()) e.postAuthor = 'Email is required.'
+    // if (!form.postAuthor) e.postAuthor = 'Email is required.'
     if (!form.postStatus) e.postStatus = 'Email is required.'
     if (!form.postExcerpt.trim()) e.postExcerpt = 'Email is required.'
     if (!form.commentStatus.trim()) e.commentStatus = 'Email is required.'
@@ -41,13 +51,14 @@ const errors = computed<FormErrors>(() => {
 })
 
 const form = reactive({
-    postTypeId: '',
+    id: 0,
+    postTypeId: 0,
     postType: '',
     postTitle: '',
     postName: '',
     postAuthor: '',
     postAuthorId: '',
-    postStatus: '',
+    postStatus: null,
     postExcerpt: '',
     commentStatus: '',
     postDate: new Date().toISOString().split('T')[0],
@@ -62,11 +73,13 @@ const authorResource = ref([])
 const tab = ref(0)
 const pendingImages = new Map<string, File>()
 const open = ref(false)
+const openDelete = ref(false)
 
 const formDialog = ref({
-    name: '',
-    metaKey: '',
-    metaValue: ''
+    id: null,
+    label: null,
+    metaKey: null,
+    metaValue: null
 })
 
 const keyword = ref('')
@@ -128,30 +141,21 @@ const tabs = [
 
 ]
 
-const group_columns = reactive([
+const columns = reactive([
     { label: 'ID', key: 'metaId', width: '60px' },
-    { label: 'Tên chuyên mục', key: 'name', width: '200px' },
-    { label: 'Thẻ chuyên mục', key: 'metaKey', width: '280px' },
-    { label: 'Nhóm chuyên mục', key: 'metaValue', width: '280px' },
+    { label: 'Mô tả', key: 'label', width: '200px' },
+    { label: 'Trường dữ liệu', key: 'metaKey', width: '280px' },
+    { label: 'Giá trị', key: 'metaValue', width: '280px' },
 
 ])
 
+const metaResources = ref<PostMetaItem[]>([]);
+const metaData = computed(() => {
+    return metaResources.value || [];
+});
 
-const grouped_rows = ref([
-    {
-        id: 2,
-        name: 'Tên sản phẩm',
-        metaKey: 'productName',
-        metaValue: 'Sữa DHA mắt sáng dáng cao',
-
-    },
-    {
-        id: 2,
-        name: 'Giá sản phẩm',
-        metaKey: 'salePrice',
-        metaValue: '179.000đ',
-    }
-])
+const editingRecord = ref<any>(null)
+const selectedRows = ref<Set<string | number>>(new Set())
 
 const postTypeColumns: TableColumn[] = [
     { label: 'ID', key: 'id', width: '60px' },
@@ -233,13 +237,16 @@ async function fetchProductById(productId: any) {
         const data: any = await productApi.getById(productId);
         const {
             postType,
+            postTypeId,
             postTitle,
             postName,
             postAuthor,
             postStatus,
             postExcerpt,
             commentStatus,
-            postDate
+            postDate,
+            postContent,
+            metaDatas
 
         } = data;
         setValueForm(
@@ -250,9 +257,29 @@ async function fetchProductById(productId: any) {
             postStatus,
             postExcerpt,
             commentStatus,
-            postDate
+            postDate,
+            postTypeId
         )
+        content.value = postContent;
+        metaResources.value = metaDatas || [];
 
+
+    } catch (error) {
+        console.error('Failed to fetch data:', error)
+    }
+    finally {
+        isLoading.value === false
+    }
+}
+
+async function fetchProductMetaById(productId: any) {
+    try {
+        if (isLoading.value === true) {
+            toast.error('Đang xử lý, vui lòng chờ.')
+        }
+
+        const data: any = await postMetaApi.getAllByPostId(productId);
+        metaResources.value = data;
 
     } catch (error) {
         console.error('Failed to fetch data:', error)
@@ -270,6 +297,7 @@ onMounted(() => {
 })
 
 function openDialog() {
+    resetFormDialog();
     open.value = true
 }
 
@@ -349,7 +377,7 @@ async function replaceRawHtml(rawHtml: string) {
     for (const img of imgElements) {
         const src = img.getAttribute('src');
         if (src && uploadedUrlMap.has(src)) {
-            img.setAttribute('src', uploadedUrlMap.get('src')!)
+            img.setAttribute('src', uploadedUrlMap.get(src)!)
         }
     }
 
@@ -360,6 +388,7 @@ async function replaceRawHtml(rawHtml: string) {
 
     return doc.body.innerHTML;
 }
+
 
 async function onClickPublish() {
 
@@ -374,10 +403,20 @@ async function onClickPublish() {
         const finalHtml = await replaceRawHtml(content.value);
         content.value = finalHtml;
 
-        console.log(finalHtml)
-        const body = {
+        let body = {
             ...form,
-            content: finalHtml
+            id: null,
+            postDate: toBackendDateTime(form.postDate),
+            postContent: finalHtml
+        }
+
+        if (productId && productId.value !== null) {
+            body = {
+                ...form,
+                postDate: toBackendDateTime(form.postDate),
+                postContent: finalHtml,
+                id: productId.value,
+            }
         }
 
         const result: any = await productApi.create(body)
@@ -387,6 +426,7 @@ async function onClickPublish() {
         }
 
         const {
+            id,
             postType,
             postTitle,
             postName,
@@ -394,7 +434,8 @@ async function onClickPublish() {
             postStatus,
             postExcerpt,
             commentStatus,
-            postDate
+            postDate,
+            postTypeId
 
         } = result;
         setValueForm(
@@ -405,10 +446,12 @@ async function onClickPublish() {
             postStatus,
             postExcerpt,
             commentStatus,
-            postDate
+            postDate,
+            postTypeId
         )
 
         toast.success('Lưu thành công.')
+        router.push(`/admin/product/publish/${id}`)
 
     } catch (e) {
         toast.error('Có lỗi xảy ra, vui lòng thử lại!')
@@ -424,14 +467,13 @@ async function onClickSaveAtribute(meta: any) {
         return
     }
 
-    if (!meta.metaKey) {
-        alert('Vui lòng nhập giá trị thuộc tính')
-        return
-    }
-
     submitted.value = true
     try {
-        const body = { ...meta }
+        const body = {
+            ...meta,
+            postId: Number(productId.value),
+            ...(meta.id && { id: Number(meta.id) })
+        };
 
         const result: any = await postMetaApi.create(body)
         if (checkError(result)) {
@@ -439,18 +481,18 @@ async function onClickSaveAtribute(meta: any) {
             return
         }
 
-
-
         const {
-            name,
+            label,
             metaKey,
             metaValue,
 
         } = result;
 
-        formDialog.value.name = name;
+        formDialog.value.label = label;
         formDialog.value.metaKey = metaKey;
         formDialog.value.metaValue = metaValue;
+
+        fetchProductMetaById(productId.value);
         toast.success('Lưu thành công.')
 
     } catch (e) {
@@ -465,18 +507,25 @@ function setValueForm(
     postTitle: string,
     postName: string,
     postAuthor: string,
-    postStatus: string,
+    postStatus: number,
     postExcerpt: string,
     commentStatus: string,
-    postDate: string) {
+    postDate: string,
+    postTypeId: number,
+) {
+    resetForm();
+
     form.postType = postType;
+    form.postTypeId = postTypeId;
     form.postName = postName;
     form.postTitle = postTitle;
     form.postAuthor = postAuthor;
-    form.postStatus = postStatus;
     form.postExcerpt = postExcerpt;
     form.commentStatus = commentStatus;
     form.postDate = postDate;
+    const status = POST_STATUS_OPTIONS.find(f => f.value === postStatus);
+    form.postStatus = status ? status.value : '';
+
 }
 
 watch(productId, (newId) => {
@@ -497,20 +546,82 @@ async function handleUpload(file: File) {
 }
 
 const onProductSelected = (row: Record<string, any>) => {
-    console.log('Bản ghi đã chọn:', row)
 
     form.postType = row.name;
-    form.postTypeId =  row.termId;
-    // form.itemCode = row.name
+    form.postTypeId = row.termId;
 }
 
 const onAuthorSelected = (row: Record<string, any>) => {
-    console.log('Bản ghi đã chọn:', row)
-
     form.postAuthor = row.name;
     form.postAuthorId = row.id;
-    // form.itemCode = row.name
 }
+
+function resetForm() {
+    form.postType = '';
+    form.postName = '';
+    form.postTitle = '';
+    form.postAuthor = '';
+    form.postStatus = '';
+    form.postExcerpt = '';
+    form.commentStatus = '';
+    form.postDate = '';
+}
+
+function handleTitleChange(value: any) {
+    const slug = toSlug(value);
+    form.postName = slug;
+}
+
+function handleOnClickRow(row: any) {
+    resetFormDialog()
+    open.value = true
+    editingRecord.value = { ...row }
+
+    formDialog.value.id = row.id;
+    formDialog.value.label = row.label;
+    formDialog.value.metaKey = row.metaKey;
+    formDialog.value.metaValue = row.metaValue;
+
+}
+
+function resetFormDialog() {
+    formDialog.value.id = null;
+    formDialog.value.label = null;
+    formDialog.value.metaKey = null;
+    formDialog.value.metaValue = null;
+}
+
+function openDialogDelete() {
+    openDelete.value = true
+}
+async function handleDelete() {
+    deleteByIds()
+}
+
+async function deleteByIds() {
+    try {
+
+        isLoading.value = true
+        const ids = Array.from(selectedRows.value)
+
+        const res: any = await postMetaApi.deleteIds(ids)
+        if (checkError(res)) {
+            toast.error(res.message || 'Đã có lỗi xảy ra, thử lại.')
+            return
+        }
+        fetchProductMetaById(productId.value)
+        toast.success('Xóa dữ liệu thành công.')
+
+        selectedRows.value = null
+    } catch (e) {
+        console.error(e)
+        toast.error('Không thể tải dữ liệu, vui lòng thử lại.')
+    } finally {
+        openDelete.value = false
+        isLoading.value = false
+    }
+}
+
 
 </script>
 
@@ -527,6 +638,9 @@ const onAuthorSelected = (row: Record<string, any>) => {
 
                 <Button v-if="tab === 1" variant="solid" theme="gray" size="sm" label="Thêm thuộc tính"
                     @click="openDialog" />
+
+                <Button v-if="tab === 1" variant="solid" theme="gray" size="sm" label="Xóa thuộc tính"
+                    @click="openDialogDelete" />
             </div>
         </div>
 
@@ -535,8 +649,7 @@ const onAuthorSelected = (row: Record<string, any>) => {
             <template #tab-panel="{ tab: t }">
                 <div class="px-2 py-2 text-base text-ink-gray-7">
 
-                    <form v-show="tab === 0" class="w-full  flex flex-col lg:flex-row gap-2 items-start"
-                        @submit.prevent="onClickPublish">
+                    <div v-show="tab === 0" class="w-full flex flex-col lg:flex-row gap-2 items-start">
 
                         <div class="w-full lg:w-80 shrink-0 flex flex-col gap-3">
                             <RecordPickerModal v-model="form.postType" label="Danh mục sản phẩm"
@@ -546,7 +659,8 @@ const onAuthorSelected = (row: Record<string, any>) => {
                                 @open="fetchDataCategory" @select="onProductSelected" />
 
                             <FormControl v-model="form.postTitle" type="text" label="Tiêu đề sản phẩm"
-                                placeholder="Nhập tiêu đề bài viết" :error="errors.postTitle" />
+                                placeholder="Nhập tiêu đề bài viết" :error="errors.postTitle"
+                                @update:modelValue="handleTitleChange" />
 
                             <FormControl v-model="form.postName" type="text" label="Đường dẫn sản phẩm (Slug)"
                                 placeholder="duong-dan-bai-viet" :error="errors.postName" />
@@ -590,10 +704,11 @@ const onAuthorSelected = (row: Record<string, any>) => {
                             </div>
                         </div>
 
-                    </form>
+                    </div>
 
                     <div v-show="tab === 1">
-                        <ProductAttributeTable :cols="group_columns" :row="grouped_rows" />
+                        <ProductAttributeTable :columns="columns" :row="metaResources" baseRoute="/admin/product/detail"
+                            v-on:row-click="handleOnClickRow" v-model:selected="selectedRows" />
                     </div>
 
 
@@ -616,7 +731,7 @@ const onAuthorSelected = (row: Record<string, any>) => {
         }">
             <template #body-content>
                 <form class="w-full flex flex-col gap-3 [&_select]:w-full" @submit.prevent="saveAttribute">
-                    <FormControl v-model="formDialog.name" type="text" label="Mô tả" placeholder="Nhập mô tả"
+                    <FormControl v-model="formDialog.label" type="text" label="Mô tả" placeholder="Nhập mô tả"
                         required />
 
                     <FormControl v-model="formDialog.metaKey" type="text" label="Trường dữ liệu"
@@ -627,6 +742,21 @@ const onAuthorSelected = (row: Record<string, any>) => {
                 </form>
             </template>
         </Dialog>
+
+        <Dialog v-model="openDelete" :options="{
+            title: 'Xác nhận xóa bản ghi ?',
+            message: 'This will permanently remove the project. This action cannot be undone.',
+            size: 'md',
+            actions: [
+                { label: 'Hủy' },
+                {
+                    label: 'Xóa',
+                    variant: 'solid',
+                    theme: 'red',
+                    onClick: handleDelete,
+                },
+            ],
+        }" />
     </div>
 
 
