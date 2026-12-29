@@ -71,6 +71,13 @@ const routes: RouteRecordRaw[] = [
     meta: { layout: 'admin' },
     component: () => import('@/pages/article/ArticleManage.vue'),
   },
+
+    {
+    path: '/admin/article/:id',
+    name: 'Chỉnh sửa bài viết',
+    meta: { layout: 'admin' },
+    component: () => import('@/pages/article/ArticleDetailsManage.vue'),
+  },
   {
     path: '/admin/article/category',
     name: 'Quản lý chuyên mục',

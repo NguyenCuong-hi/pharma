@@ -31,7 +31,7 @@ const postMetaApi = {
     return axiosClient.get<ApiResponse>(`/api/v1/post-meta/${id}`);
   },
 
-  getAllByPostId(postId:number){
+  getAllByPostId(postId:any){
     return axiosClient.get<ApiResponse>(`/api/v1/post-meta/post/${postId}`);
   },
 

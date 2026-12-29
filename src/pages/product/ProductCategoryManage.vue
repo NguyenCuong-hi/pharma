@@ -97,6 +97,7 @@ async function fetchData() {
             keyword: keyword.value || null,
             pageIndex: 1,
             pageSize: 20,
+            taxonomy: 'product'
         }
 
         const res: any = await termApi.searchPage(body)

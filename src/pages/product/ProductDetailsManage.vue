@@ -63,6 +63,7 @@ const form = reactive({
     postExcerpt: '',
     commentStatus: '',
     postDate: new Date().toISOString().split('T')[0],
+    taxonomy:'product'
 })
 const route = useRoute()
 const content = ref('')
@@ -194,6 +195,7 @@ async function fetchDataCategory() {
             keyword: keyword.value || null,
             pageIndex: 1,
             pageSize: 20,
+            taxonomy: 'product'
         }
         const data: any = await termApi.searchPage(body);
         itemsResource.value = data.content || [];
@@ -240,7 +242,6 @@ async function fetchProductById(productId: any) {
             term,
             termId,
             postType,
-            postTypeId,
             postTitle,
             postName,
             postAuthor,
@@ -255,14 +256,13 @@ async function fetchProductById(productId: any) {
         setValueForm(
             term,
             termId,
-            postType,
             postTitle,
             postName,
             postAuthor,
             postStatus,
             postExcerpt,
             commentStatus,
-            postDate
+            postDate,
         )
         content.value = postContent;
         metaResources.value = metaDatas || [];
@@ -446,7 +446,6 @@ async function onClickPublish() {
         setValueForm(
             term,
             termId,
-            postType,
             postTitle,
             postName,
             postAuthor,
@@ -454,7 +453,7 @@ async function onClickPublish() {
             postExcerpt,
             commentStatus,
             postDate,
-            
+
         )
 
         toast.success('Lưu thành công.')
@@ -511,7 +510,7 @@ async function onClickSaveAtribute(meta: any) {
 
 function setValueForm(
     term: string,
-    postType: string,
+    termId: number,
     postTitle: string,
     postName: string,
     postAuthor: string,
@@ -519,7 +518,7 @@ function setValueForm(
     postExcerpt: string,
     commentStatus: string,
     postDate: string,
-    termId: number,
+
 ) {
     resetForm();
 

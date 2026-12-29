@@ -14,6 +14,7 @@ export interface SearchPayload {
   keyword?: string,
   pageIndex?: number,
   pageSize?: number,
+  taxonomy?: string,
   
 }
 

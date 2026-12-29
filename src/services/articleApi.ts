@@ -7,29 +7,34 @@ export interface ArticlePayload {
 }
 
 const articleApi = {
-  getArticle() {
-    return axiosClient.get<ArticlePayload>('/users/profile')
-  },
-
-  create(body: ProductPayload) {
+ create(body: ProductPayload) {
     return axiosClient.post<ApiResponse>('/api/v1/post/create', body)
   },
 
   searchPage(searchDto: SearchPayload){
-    return axiosClient.get<ApiResponse>('/api/v1/article/page', {params: searchDto})
+    return axiosClient.get<ApiResponse>('/api/v1/post/page', {params: searchDto})
   },
 
-  updateProfile(data: ArticlePayload) {
-    return axiosClient.put<ArticlePayload>('/users/profile', data)
+  getById(id:number){
+    return axiosClient.get<ApiResponse>(`/api/v1/post/${id}`);
   },
 
-  getAllUsers(params: Record<string, string | number | boolean | undefined>) {
-    return axiosClient.get<ArticlePayload[]>('/users', { params })
+  deleteIds(ids: (string | number)[]) {
+    return axiosClient.delete<any, ApiResponse>('/api/v1/post', {
+      params: { ids },
+      paramsSerializer: (queryParams) => {
+        const searchParams = new URLSearchParams()
+        Object.entries(queryParams || {}).forEach(([key, value]) => {
+          if (Array.isArray(value)) {
+            value.forEach((item) => searchParams.append(key, String(item)))
+          } else if (value !== undefined && value !== null) {
+            searchParams.append(key, String(value))
+          }
+        })
+        return searchParams.toString()
+      },
+    })
   },
-
-  getListUserCommentByPostId (id: number){
-    return axiosClient.get<any[]>(`/api/v1/article/${id}`)
-  }
 }
 
 export default articleApi

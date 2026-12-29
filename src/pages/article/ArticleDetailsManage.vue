@@ -14,17 +14,23 @@ import imageCompression from 'browser-image-compression'
 import { Table } from 'lucide-vue-next'
 import { useRoute } from 'vue-router'
 import ProductAttributeTable from '../product/table/ProductAttributeTable.vue'
+import router from '@/router.js'
+import { toBackendDateTime } from '@/utils/dateUtils.js'
 
 const form = reactive({
-    postTypeId: '',
+    id: 0,
+    termId: 0,
+    term: '',
     postType: '',
     postTitle: '',
     postName: '',
     postAuthor: '',
-    postStatus: '',
+    postAuthorId: '',
+    postStatus: null,
     postExcerpt: '',
     commentStatus: '',
-    postDate: '',
+    postDate: new Date().toISOString().split('T')[0],
+    taxonomy: 'blog'
 })
 
 interface FormErrors {
@@ -39,11 +45,18 @@ interface FormErrors {
 
 }
 
+interface PostMetaItem {
+    id?: number | null;
+    metaKey: string;
+    metaValue: string;
+    postId?: number;
+}
+
 
 const route = useRoute()
 const content = ref('')
 const submitted = ref(false)
-const productId = computed(() => route.params.id as string)
+const articleId = computed(() => route.params.id as string)
 
 const itemsResource = ref([])
 const authorResource = ref([])
@@ -59,6 +72,11 @@ const formDialog = ref({
 
 const keyword = ref('')
 const isLoading = ref(false)
+
+const metaResources = ref<PostMetaItem[]>([]);
+const metaData = computed(() => {
+    return metaResources.value || [];
+});
 
 
 const toolbar = [
@@ -119,19 +137,6 @@ const bubbleToolbar = [
 ]
 
 
-
-const tabs = [
-    {
-        label: 'Thông tin tổng quát bài viết',
-        data: { content: 'Discussions for this project show up here.' },
-    },
-    {
-        label: 'Chi tiết bài viết',
-        data: { content: 'Pages for this project show up here.' },
-    },
-
-]
-
 const group_columns = reactive([
     { label: 'ID', key: 'metaId', width: '60px' },
     { label: 'Tên chuyên mục', key: 'name', width: '200px' },
@@ -172,11 +177,6 @@ const postAuthorColumns: TableColumn[] = [
     { label: 'Ghi chú', key: 'des', width: '280px' },
 ]
 
-watch(tab, (newTab) => {
-    console.log('Đang mở tab số:', newTab)
-})
-
-
 async function fetchDataCategory() {
     try {
         if (isLoading.value === true) {
@@ -187,9 +187,10 @@ async function fetchDataCategory() {
             keyword: keyword.value || null,
             pageIndex: 1,
             pageSize: 20,
+            taxonomy: 'blog'
         }
         const data: any = await termApi.searchPage(body);
-        itemsResource.value = data;
+        itemsResource.value = data.content || [];
 
     } catch (error) {
         console.error('Failed to fetch data:', error)
@@ -212,7 +213,7 @@ async function fetchDataAuthor() {
         }
         const data: any = await userApi.getAllUsers(body);
 
-        authorResource.value = data;
+        authorResource.value = data.content || [];
 
     } catch (error) {
         console.error('Failed to fetch data:', error)
@@ -222,14 +223,16 @@ async function fetchDataAuthor() {
     }
 }
 
-async function fetchProductById(productId: any) {
+async function fetchArticleById(articleId: any) {
     try {
         if (isLoading.value === true) {
             toast.error('Đang xử lý, vui lòng chờ.')
         }
 
-        const data: any = await productApi.getById(productId);
+        const data: any = await productApi.getById(articleId);
         const {
+            term,
+            termId,
             postType,
             postTitle,
             postName,
@@ -237,19 +240,25 @@ async function fetchProductById(productId: any) {
             postStatus,
             postExcerpt,
             commentStatus,
-            postDate
+            postDate,
+            postContent,
+            metaDatas
 
         } = data;
         setValueForm(
-            postType,
+            term,
+            termId,
             postTitle,
             postName,
             postAuthor,
             postStatus,
             postExcerpt,
             commentStatus,
-            postDate
+            postDate,
+
         )
+        content.value = postContent;
+        metaResources.value = metaDatas || [];
 
 
     } catch (error) {
@@ -262,8 +271,8 @@ async function fetchProductById(productId: any) {
 
 onMounted(() => {
 
-    if (productId.value) {
-        fetchProductById(productId.value)
+    if (articleId.value) {
+        fetchArticleById(articleId.value)
     }
 })
 
@@ -347,7 +356,7 @@ async function replaceRawHtml(rawHtml: string) {
     for (const img of imgElements) {
         const src = img.getAttribute('src');
         if (src && uploadedUrlMap.has(src)) {
-            img.setAttribute('src', uploadedUrlMap.get('src')!)
+            img.setAttribute('src', uploadedUrlMap.get(src)!)
         }
     }
 
@@ -372,10 +381,20 @@ async function onClickPublish() {
         const finalHtml = await replaceRawHtml(content.value);
         content.value = finalHtml;
 
-        console.log(finalHtml)
-        const body = {
+        let body = {
             ...form,
-            content: finalHtml
+            id: null,
+            postDate: toBackendDateTime(form.postDate),
+            postContent: finalHtml
+        }
+
+        if (articleId && articleId.value !== null) {
+            body = {
+                ...form,
+                postDate: toBackendDateTime(form.postDate),
+                postContent: finalHtml,
+                id: articleId.value,
+            }
         }
 
         const result: any = await productApi.create(body)
@@ -385,6 +404,7 @@ async function onClickPublish() {
         }
 
         const {
+            id,
             postType,
             postTitle,
             postName,
@@ -392,21 +412,26 @@ async function onClickPublish() {
             postStatus,
             postExcerpt,
             commentStatus,
-            postDate
+            postDate,
+            term,
+            termId,
 
         } = result;
         setValueForm(
-            postType,
+            term,
+            termId,
             postTitle,
             postName,
             postAuthor,
             postStatus,
             postExcerpt,
             commentStatus,
-            postDate
+            postDate,
+
         )
 
         toast.success('Lưu thành công.')
+        router.push(`/admin/article/${id}`)
 
     } catch (e) {
         toast.error('Có lỗi xảy ra, vui lòng thử lại!')
@@ -416,27 +441,48 @@ async function onClickPublish() {
 }
 
 function setValueForm(
-    postType: string,
+    term: string,
+    termId: number,
     postTitle: string,
     postName: string,
     postAuthor: string,
-    postStatus: string,
+    postStatus: number,
     postExcerpt: string,
     commentStatus: string,
-    postDate: string) {
-    form.postType = postType;
+    postDate: string,
+
+) {
+    resetForm();
+
+    form.term = term;
+    form.termId = termId;
     form.postName = postName;
     form.postTitle = postTitle;
     form.postAuthor = postAuthor;
-    form.postStatus = postStatus;
     form.postExcerpt = postExcerpt;
     form.commentStatus = commentStatus;
     form.postDate = postDate;
+    const status = POST_STATUS_OPTIONS.find(f => f.value === postStatus);
+    form.postStatus = status ? status.value : '';
+
 }
 
-watch(productId, (newId) => {
+function resetForm() {
+    form.term = '';
+    form.termId = 0;
+    form.postType = '';
+    form.postName = '';
+    form.postTitle = '';
+    form.postAuthor = '';
+    form.postStatus = '';
+    form.postExcerpt = '';
+    form.commentStatus = '';
+    form.postDate = '';
+}
+
+watch(articleId, (newId) => {
     if (newId) {
-        fetchProductById(newId)
+        fetchArticleById(newId)
     }
 })
 
@@ -451,15 +497,17 @@ async function handleUpload(file: File) {
     }
 }
 
-const onProductSelected = (row: Record<string, any>) => {
-    console.log('Bản ghi đã chọn:', row)
-    // form.itemCode = row.name
+const onTermSelected = (row: Record<string, any>) => {
+
+    form.term = row.name;
+    form.termId = row.termId;
 }
 
 const onAuthorSelected = (row: Record<string, any>) => {
-    console.log('Bản ghi đã chọn:', row)
-    // form.itemCode = row.name
+    form.postAuthor = row.name;
+    form.postAuthorId = row.id;
 }
+
 </script>
 
 <template>
@@ -479,15 +527,14 @@ const onAuthorSelected = (row: Record<string, any>) => {
             </div>
         </div>
 
-        <form v-show="tab === 0" class="w-full  flex flex-col lg:flex-row gap-2 items-start"
-            @submit.prevent="onClickPublish">
+        <div v-show="tab === 0" class="w-full flex flex-col lg:flex-row gap-2 items-start">
 
             <div class="w-full lg:w-80 shrink-0 flex flex-col gap-3">
-                <RecordPickerModalVue v-model="form.postType" label="Danh mục bài viết"
+                <RecordPickerModalVue v-model="form.term" label="Danh mục bài viết"
                     placeholder="Nhấn để chọn danh mục bài viết" modal-title="Danh mục bài viết"
                     :error="errors.postType" :columns="postTypeColumns" :rows="itemsResource || []"
                     row-key="id" display-field="item_name" :search-fields="['name', 'slug']" @open="fetchDataCategory"
-                    @select="onProductSelected" />
+                    @select="onTermSelected" />
 
                 <FormControl v-model="form.postTitle" type="text" label="Tiêu đề bài viết"
                     placeholder="Nhập tiêu đề bài viết" :error="errors.postTitle" />
@@ -533,7 +580,7 @@ const onAuthorSelected = (row: Record<string, any>) => {
                 </div>
             </div>
 
-        </form>
+        </div>
 
         <div v-show="tab === 1">
             <ProductAttributeTable :cols="group_columns" :row="grouped_rows" />
