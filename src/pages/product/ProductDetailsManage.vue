@@ -63,7 +63,7 @@ const form = reactive({
     postExcerpt: '',
     commentStatus: '',
     postDate: new Date().toISOString().split('T')[0],
-    taxonomy:'product'
+    taxonomy: 'product'
 })
 const route = useRoute()
 const content = ref('')
@@ -76,6 +76,9 @@ const tab = ref(0)
 const pendingImages = new Map<string, File>()
 const open = ref(false)
 const openDelete = ref(false)
+const isUploading = ref(false)
+const selectedFileName = ref(null)
+const uploadFiles = ref<File | null>(null);
 
 const formDialog = ref({
     id: null,
@@ -475,8 +478,21 @@ async function onClickSaveAtribute(meta: any) {
 
     submitted.value = true
     try {
+
+        let metaValueFile = '';
+
+        if (uploadFiles) {
+            const newPathFile = await uploadImage(uploadFiles.value);
+            if (newPathFile) {
+                metaValueFile = newPathFile;
+            } else {
+                toast.error('Lỗi khi tải ảnh lên.')
+                return;
+            }
+        }
         const body = {
             ...meta,
+            metaValue: metaValueFile,
             postId: Number(productId.value),
             ...(meta.id && { id: Number(meta.id) })
         };
@@ -603,6 +619,7 @@ function resetFormDialog() {
 function openDialogDelete() {
     openDelete.value = true
 }
+
 async function handleDelete() {
     deleteByIds()
 }
@@ -630,6 +647,27 @@ async function deleteByIds() {
         isLoading.value = false
     }
 }
+
+const onFileChange = async (event: Event) => {
+    const target = event.target as HTMLInputElement;
+    const file = target.files?.[0];
+    if (!file) return;
+
+    isUploading.value = true;
+    try {
+        const res = await handleUpload(file);
+
+        if (res?.file_url) {
+            selectedFileName.value = res.file_name || file.name;
+            uploadFiles.value = file
+        }
+    } catch (error) {
+        console.error('Upload lỗi:', error);
+    } finally {
+        isUploading.value = false;
+        target.value = '';
+    }
+};
 
 
 </script>
@@ -748,6 +786,21 @@ async function deleteByIds() {
 
                     <FormControl v-model="formDialog.metaValue" type="text" label="Giá trị" placeholder="Nhập giá trị"
                         required />
+
+                    <div class="space-y-1.5">
+                        <label class="block text-xs text-gray-600">Tải tệp / Hình ảnh lên (Tùy chọn)</label>
+                        <div class="flex items-center gap-2">
+                            <label
+                                class="cursor-pointer inline-flex items-center justify-center px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition">
+                                <span>{{ isUploading ? 'Đang tải lên...' : 'Chọn tệp' }}</span>
+                                <input type="file" class="hidden" accept="image/*,.pdf,.doc,.docx"
+                                    :disabled="isUploading" @change="onFileChange" />
+                            </label>
+                            <span v-if="selectedFileName" class="text-xs text-gray-500 truncate max-w-[200px]">
+                                {{ selectedFileName }}
+                            </span>
+                        </div>
+                    </div>
                 </form>
             </template>
         </Dialog>

@@ -31,6 +31,14 @@ const productApi = {
     return axiosClient.get<ApiResponse>(`/api/v1/post/${id}`);
   },
 
+    getTopRefProduct(searchDto?: any) {
+    return axiosClient.get<ApiResponse>('/api/v1/post/top')
+  },
+
+    getByProductName(productName: string) {
+    return axiosClient.get<ApiResponse>(`/api/v1/post/product-name/${productName}`)
+  },
+
   deleteIds(ids: (string | number)[]) {
     return axiosClient.delete<any, ApiResponse>('/api/v1/post', {
       params: { ids },

@@ -6,8 +6,8 @@ import AppTopBarHomePage from '../../components/layout/AppTopBarHomePage.vue'
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/vue'
 import ProductCard from '../../components/layout/ProductCard.vue'
 import ArticleBodySection from '../../components/layout/ArticleBodySection.vue'
-import ArticleHeadSection from '../../components/layout/ArticleHeadSection.vue'
 import { useRouter } from 'vue-router'
+import ArticleHeadSection from '../../components/layout/ArticleHeadSection.vue'
 
 // --- DỮ LIỆU MOCKUP CHO TRANG CHI TIẾT SẢN PHẨM ---
 const breadcrumbs = ref([
@@ -56,46 +56,7 @@ const sortOptions = [
   { label: 'Giá cao', value: 'price_desc' }
 ];
 
-const products = ref([
-  {
-    id: 1,
-    origin: 'Nhật Bản',
-    flag: '🇯🇵',
-    name: 'Viên uống bổ sung Omega 3 hỗ trợ não, thị lực và tim mạch OMEGA 3 PLUS...',
-    salePrice: '920000đ',
-    unit: 'Hộp 120 Viên',
-    image: 'https://cdn.nhathuoclongchau.com.vn/unsafe/425x0/filters:quality(90):format(webp)/00503274_vien_uong_chong_lao_hoa_lam_dep_da_nmn_premium_21600_60v_1865_63e4_large_5bf0c423ec.jpg',
 
-  },
-  {
-    id: 2,
-    origin: 'Hoa Kỳ',
-    flag: '🇺🇸',
-    name: 'Viên uống hỗ trợ tốt cho não và mắt Omexxel 3-6-9 Premium (100 viên)',
-    salePrice: '453000đ',
-    unit: 'Hộp 100 Viên',
-    image: 'https://cdn.nhathuoclongchau.com.vn/unsafe/425x0/filters:quality(90):format(webp)/00503274_vien_uong_chong_lao_hoa_lam_dep_da_nmn_premium_21600_60v_1865_63e4_large_5bf0c423ec.jpg',
-  },
-  {
-    id: 3,
-    origin: 'Đan Mạch',
-    flag: '🇩🇰',
-    name: 'Viên uống hỗ trợ sức khoẻ tim mạch, giảm mỡ máu, tốt cho não và thị lực Omega ...',
-    salePrice: '363000đ',
-    unit: 'Hộp 120 Viên',
-    image: 'https://cdn.nhathuoclongchau.com.vn/unsafe/425x0/filters:quality(90):format(webp)/vien_uong_ho_tro_giam_cang_thang_kudos_stress_relief_30v_00053062_2_62c26d1efc.png',
-  },
-  {
-    id: 4,
-    origin: 'Hoa Kỳ',
-    flag: '🇺🇸',
-    name: 'Viên uống hỗ trợ tim mạch, giảm nguy cơ xơ vữa động mạch Omega 3-6-9...',
-    salePrice: '168.750đ',
-    unit: 'Hộp 100 Viên',
-    image: 'https://cdn.nhathuoclongchau.com.vn/unsafe/425x0/filters:quality(90):format(webp)/DSC_09778_398f8a068f.jpg',
-  }
-
-]);
 
 
 const featuredTopics = ref([
@@ -108,13 +69,10 @@ const featuredTopics = ref([
   { name: 'Mẹ và bé', count: 378, slug: 'me-va-be' }
 ])
 
-const formatPrice = (value) => {
+const formatPrice = (value : any) => {
   return value.toLocaleString('vi-VN') + 'đ';
 };
 
-const onSelectProduct = (product) => {
-  console.log('Clicked:', product);
-};
 </script>
 
 <template>
@@ -133,11 +91,12 @@ const onSelectProduct = (product) => {
         </template>
       </nav>
 
-      <ArticleHeadSection />
+      <ArticleHeadSection  />
       <div class="flex flex-col lg:flex-row gap-6">
 
-        <div class="sm:flex-row sm:items-center justify-between  mb-4">
+        <div class="sm:flex-row sm:items-center justify-between  mb-4 gap-3">
 
+          <ArticleBodySection />
           <ArticleBodySection />
           <ArticleBodySection />
         </div>

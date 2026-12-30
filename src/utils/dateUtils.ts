@@ -44,3 +44,19 @@ const getTodayDateStringFromDate = (date: Date): string => {
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
 };
+
+/**
+ * Chuyển chuỗi ngày giờ từ Backend ("2026-12-30T14:02:54") sang "30/12/2026"
+ */
+export const formatDisplayDate = (dateTimeStr?: string | null): string => {
+    if (!dateTimeStr) return '';
+
+    // Cắt lấy 10 ký tự ngày đầu tiên ("2026-12-30")
+    const datePart = String(dateTimeStr).trim().slice(0, 10);
+    const parts = datePart.split('-');
+
+    if (parts.length !== 3) return dateTimeStr;
+
+    const [year, month, day] = parts;
+    return `${day}/${month}/${year}`;
+};

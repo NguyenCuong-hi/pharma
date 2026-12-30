@@ -31,6 +31,11 @@ const routes: RouteRecordRaw[] = [
     name: 'article-detail',
     component: () => import('@/pages/public/ArticleDetailPage.vue'),
   },
+  {
+    path: '/bai-viet/:postName',
+    name: 'article-detail-post-name',
+    component: () => import('@/pages/public/ArticleDetailPage.vue'),
+  },
 
   {
     path: '/admin/product',
@@ -72,7 +77,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/article/ArticleManage.vue'),
   },
 
-    {
+  {
     path: '/admin/article/:id',
     name: 'Chỉnh sửa bài viết',
     meta: { layout: 'admin' },

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, DatePicker, FormControl, TextEditor, toast } from 'frappe-ui'
+import { Button, DatePicker, FormControl, Tabs, TextEditor, toast } from 'frappe-ui'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import RecordPickerModalVue, { TableColumn } from '@/components/tables/RecordPickerModal.vue'
@@ -16,6 +16,7 @@ import { useRoute } from 'vue-router'
 import ProductAttributeTable from '../product/table/ProductAttributeTable.vue'
 import router from '@/router.js'
 import { toBackendDateTime } from '@/utils/dateUtils.js'
+import { toSlug } from '@/utils/stringUtils.js'
 
 const form = reactive({
     id: 0,
@@ -63,11 +64,13 @@ const authorResource = ref([])
 const tab = ref(0)
 const pendingImages = new Map<string, File>()
 const open = ref(false)
+const openDelete = ref(false)
 
 const formDialog = ref({
-    name: '',
-    metaKey: '',
-    metaValue: ''
+    id: null,
+    label: null,
+    metaKey: null,
+    metaValue: null
 })
 
 const keyword = ref('')
@@ -78,6 +81,23 @@ const metaData = computed(() => {
     return metaResources.value || [];
 });
 
+const isUploading = ref(false)
+const selectedFileName = ref(null)
+const uploadFiles = ref<File | null>(null);
+
+const editingRecord = ref<any>(null)
+const selectedRows = ref<Set<string | number>>(new Set())
+const tabs = [
+    {
+        label: 'Thông tin bài viết',
+        data: { content: 'Discussions for this project show up here.' },
+    },
+    {
+        label: 'Thông tin bổ sung',
+        data: { content: 'Pages for this project show up here.' },
+    },
+
+]
 
 const toolbar = [
     'Heading 1',
@@ -143,23 +163,6 @@ const group_columns = reactive([
     { label: 'Thẻ chuyên mục', key: 'metaKey', width: '280px' },
     { label: 'Nhóm chuyên mục', key: 'metaValue', width: '280px' },
 
-])
-
-
-const grouped_rows = ref([
-    {
-        id: 2,
-        name: 'Tên bài viết',
-        metaKey: 'productName',
-        metaValue: 'Sữa DHA mắt sáng dáng cao',
-
-    },
-    {
-        id: 2,
-        name: 'Giá bài viết',
-        metaKey: 'salePrice',
-        metaValue: '179.000đ',
-    }
 ])
 
 const postTypeColumns: TableColumn[] = [
@@ -277,6 +280,7 @@ onMounted(() => {
 })
 
 function openDialog() {
+    resetFormDialog();
     open.value = true
 }
 
@@ -508,6 +512,159 @@ const onAuthorSelected = (row: Record<string, any>) => {
     form.postAuthorId = row.id;
 }
 
+function handleTitleChange(value: any) {
+    const slug = toSlug(value);
+    form.postName = slug;
+}
+
+const onFileChange = async (event: Event) => {
+    const target = event.target as HTMLInputElement;
+    const file = target.files?.[0];
+    if (!file) return;
+
+    isUploading.value = true;
+    try {
+        const res = await handleUpload(file);
+
+        if (res?.file_url) {
+            selectedFileName.value = res.file_name || file.name;
+            uploadFiles.value = file
+        }
+    } catch (error) {
+        console.error('Upload lỗi:', error);
+    } finally {
+        isUploading.value = false;
+        target.value = '';
+    }
+};
+
+function handleOnClickRow(row: any) {
+    resetFormDialog()
+    open.value = true
+    editingRecord.value = { ...row }
+
+    formDialog.value.id = row.id;
+    formDialog.value.label = row.label;
+    formDialog.value.metaKey = row.metaKey;
+    formDialog.value.metaValue = row.metaValue;
+
+}
+
+function resetFormDialog() {
+    formDialog.value.id = null;
+    formDialog.value.label = null;
+    formDialog.value.metaKey = null;
+    formDialog.value.metaValue = null;
+}
+
+function openDialogDelete() {
+    openDelete.value = true
+}
+async function handleDelete() {
+    deleteByIds()
+}
+
+async function fetchProductMetaById(productId: any) {
+    try {
+        if (isLoading.value === true) {
+            toast.error('Đang xử lý, vui lòng chờ.')
+        }
+
+        const data: any = await postMetaApi.getAllByPostId(productId);
+        metaResources.value = data;
+
+    } catch (error) {
+        console.error('Failed to fetch data:', error)
+    }
+    finally {
+        isLoading.value === false
+    }
+}
+
+async function deleteByIds() {
+    try {
+
+        isLoading.value = true
+        const ids = Array.from(selectedRows.value)
+
+        const res: any = await postMetaApi.deleteIds(ids)
+        if (checkError(res)) {
+            toast.error(res.message || 'Đã có lỗi xảy ra, thử lại.')
+            return
+        }
+        fetchProductMetaById(articleId.value)
+        toast.success('Xóa dữ liệu thành công.')
+
+        selectedRows.value = null
+    } catch (e) {
+        console.error(e)
+        toast.error('Không thể tải dữ liệu, vui lòng thử lại.')
+    } finally {
+        openDelete.value = false
+        isLoading.value = false
+    }
+}
+
+function saveAttribute() {
+    submitted.value = true
+    onClickSaveAtribute(formDialog.value)
+}
+
+async function onClickSaveAtribute(meta: any) {
+
+    if (!meta.metaKey) {
+        alert('Vui lòng nhập key thuộc tính')
+        return
+    }
+
+    submitted.value = true
+    try {
+
+        let metaValueFile = '';
+
+        if (uploadFiles) {
+            const newPathFile = await uploadImage(uploadFiles.value);
+            if (newPathFile) {
+                metaValueFile = newPathFile;
+            } else {
+                toast.error('Lỗi khi tải ảnh lên.')
+                return;
+            }
+        }
+        const body = {
+            ...meta,
+            metaValue: metaValueFile,
+            postId: Number(articleId.value),
+            ...(meta.id && { id: Number(meta.id) })
+        };
+
+        const result: any = await postMetaApi.create(body)
+        if (checkError(result)) {
+            toast.error(result.message)
+            return
+        }
+
+        const {
+            label,
+            metaKey,
+            metaValue,
+
+        } = result;
+
+        formDialog.value.label = label;
+        formDialog.value.metaKey = metaKey;
+        formDialog.value.metaValue = metaValue;
+
+        fetchProductMetaById(articleId.value);
+        toast.success('Lưu thành công.')
+
+    } catch (e) {
+        toast.error('Có lỗi xảy ra, vui lòng thử lại!')
+    } finally {
+        submitted.value = false
+    }
+}
+
 </script>
 
 <template>
@@ -524,70 +681,132 @@ const onAuthorSelected = (row: Record<string, any>) => {
 
                 <Button v-if="tab === 1" variant="solid" theme="gray" size="sm" label="Thêm thuộc tính"
                     @click="openDialog" />
+                <Button v-if="tab === 1" variant="solid" theme="gray" size="sm" label="Xóa thuộc tính"
+                    @click="openDialogDelete" />
             </div>
         </div>
 
-        <div v-show="tab === 0" class="w-full flex flex-col lg:flex-row gap-2 items-start">
+        <Tabs v-model="tab" :tabs="tabs" variant="subtle"
+            class="[&_[role=tablist]]:!h-8 [&_[role=tablist]_button]:!h-8 [&_[role=tablist]_button]:!py-0">
+            <template #tab-panel="{ tab: t }">
+                <div class="px-2 py-2 text-base text-ink-gray-7">
 
-            <div class="w-full lg:w-80 shrink-0 flex flex-col gap-3">
-                <RecordPickerModalVue v-model="form.term" label="Danh mục bài viết"
-                    placeholder="Nhấn để chọn danh mục bài viết" modal-title="Danh mục bài viết"
-                    :error="errors.postType" :columns="postTypeColumns" :rows="itemsResource || []"
-                    row-key="id" display-field="item_name" :search-fields="['name', 'slug']" @open="fetchDataCategory"
-                    @select="onTermSelected" />
+                    <div v-show="tab === 0" class="w-full flex flex-col lg:flex-row gap-2 items-start">
 
-                <FormControl v-model="form.postTitle" type="text" label="Tiêu đề bài viết"
-                    placeholder="Nhập tiêu đề bài viết" :error="errors.postTitle" />
+                        <div class="w-full lg:w-80 shrink-0 flex flex-col gap-3">
+                            <RecordPickerModalVue v-model="form.term" label="Danh mục bài viết"
+                                placeholder="Nhấn để chọn danh mục bài viết" modal-title="Danh mục bài viết"
+                                :error="errors.postType" :columns="postTypeColumns" :rows="itemsResource || []"
+                                row-key="id" display-field="item_name" :search-fields="['name', 'slug']"
+                                @open="fetchDataCategory" @select="onTermSelected" />
 
-                <FormControl v-model="form.postName" type="text" label="Đường dẫn bài viết (Slug)"
-                    placeholder="duong-dan-bai-viet" :error="errors.postName" />
+                            <FormControl v-model="form.postTitle" type="text" label="Tiêu đề bài viết"
+                                placeholder="Nhập tiêu đề bài viết" :error="errors.postTitle"
+                                @update:modelValue="handleTitleChange" />
 
-                <RecordPickerModalVue v-model="form.postAuthor" label="Người đăng"
-                    placeholder="Nhấn để chọn tài khoản đăng tin" modal-title="Danh sách người đăng"
-                    :error="errors.postAuthor" :columns="postAuthorColumns" :rows="authorResource || []" row-key="id"
-                    display-field="fullName" :search-fields="['fullName', 'slug']" @open="fetchDataAuthor"
-                    @select="onAuthorSelected" />
+                            <FormControl v-model="form.postName" type="text" label="Đường dẫn bài viết (Slug)"
+                                placeholder="duong-dan-bai-viet" :error="errors.postName" />
 
-                <div class="flex">
-                    <FormControl v-model="form.postStatus" type="select" label="Trạng thái" class="w-full"
-                        :options="POST_STATUS_OPTIONS" :error="errors.postStatus" />
+                            <RecordPickerModalVue v-model="form.postAuthor" label="Người đăng"
+                                placeholder="Nhấn để chọn tài khoản đăng tin" modal-title="Danh sách người đăng"
+                                :error="errors.postAuthor" :columns="postAuthorColumns" :rows="authorResource || []"
+                                row-key="id" display-field="fullName" :search-fields="['fullName', 'slug']"
+                                @open="fetchDataAuthor" @select="onAuthorSelected" />
 
-                    <div class="space-y-1.5">
-                        <label class="block text-xs text-gray-600">
-                            Ngày xuất bản
-                        </label>
-                        <DatePicker v-model="form.postDate" placeholder="Nhập ngày xuất bản" />
-                        <p v-if="errors.postDate" class="text-xs text-red-600">
-                            {{ errors.postDate }}
-                        </p>
+                            <div class="flex">
+                                <FormControl v-model="form.postStatus" type="select" label="Trạng thái" class="w-full"
+                                    :options="POST_STATUS_OPTIONS" :error="errors.postStatus" />
+
+                                <div class="space-y-1.5">
+                                    <label class="block text-xs text-gray-600">
+                                        Ngày xuất bản
+                                    </label>
+                                    <DatePicker v-model="form.postDate" placeholder="Nhập ngày xuất bản" />
+                                    <p v-if="errors.postDate" class="text-xs text-red-600">
+                                        {{ errors.postDate }}
+                                    </p>
+                                </div>
+                            </div>
+
+
+                            <FormControl v-model="form.postExcerpt" type="textarea" label="Tóm tắt bài viết" :rows="4"
+                                placeholder="Nhập nội dung tóm tắt ngắn gọn..." :error="errors.postExcerpt" />
+
+                            <FormControl v-model="form.commentStatus" type="checkbox"
+                                label="Cho phép người đọc bình luận bài viết này" />
+                        </div>
+
+                        <div class="flex-1 min-w-0 w-full">
+                            <div class="w-full min-w-0 text-left">
+                                <TextEditor :content="content" @change="(val) => (content = val)" placeholder="Viết bài"
+                                    :fixed-menu="toolbar" :bubble-menu="bubbleToolbar" :upload-function="handleUpload"
+                                    editor-class="prose-sm max-w-none h-[650px] overflow-y-auto overflow-x-hidden px-5 py-2 text-left focus:outline-none"
+                                    class="w-full min-w-0 rounded-md border border-gray-300 bg-white overflow-hidden" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-show="tab === 1">
+                        <ProductAttributeTable :cols="group_columns" :row="metaResources"
+                            v-on:row-click="handleOnClickRow" v-model:selected="selectedRows" />
                     </div>
                 </div>
-
-
-                <FormControl v-model="form.postExcerpt" type="textarea" label="Tóm tắt bài viết" :rows="4"
-                    placeholder="Nhập nội dung tóm tắt ngắn gọn..." :error="errors.postExcerpt" />
-
-                <FormControl v-model="form.commentStatus" type="checkbox"
-                    label="Cho phép người đọc bình luận bài viết này" />
-            </div>
-
-            <div class="flex-1 min-w-0 w-full">
-                <div class="w-full min-w-0 text-left">
-                    <TextEditor :content="content" @change="(val) => (content = val)" placeholder="Viết bài"
-                        :fixed-menu="toolbar" :bubble-menu="bubbleToolbar" :upload-function="handleUpload"
-                        editor-class="prose-sm max-w-none h-[650px] overflow-y-auto overflow-x-hidden px-5 py-2 text-left focus:outline-none"
-                        class="w-full min-w-0 rounded-md border border-gray-300 bg-white overflow-hidden" />
-                </div>
-            </div>
-
-        </div>
-
-        <div v-show="tab === 1">
-            <ProductAttributeTable :cols="group_columns" :row="grouped_rows" />
-        </div>
-
+            </template>
+        </Tabs>
     </div>
 
+    <Dialog v-model="open" :options="{
+        title: 'Tạo mới thuộc tính',
+        size: 'lg',
+        actions: [
+            {
+                label: 'Lưu',
+                variant: 'solid',
+                onClick: () => saveAttribute(),
+            },
+        ],
+    }">
+        <template #body-content>
+            <form class="w-full flex flex-col gap-3 [&_select]:w-full" @submit.prevent="saveAttribute">
+                <FormControl v-model="formDialog.label" type="text" label="Mô tả" placeholder="Nhập mô tả" required />
 
+                <FormControl v-model="formDialog.metaKey" type="text" label="Trường dữ liệu"
+                    placeholder="Nhập trường dữ liệu" required />
+
+                <FormControl v-model="formDialog.metaValue" type="text" label="Giá trị" placeholder="Nhập giá trị"
+                    required />
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs text-gray-600">Tải tệp / Hình ảnh lên (Tùy chọn)</label>
+                    <div class="flex items-center gap-2">
+                        <label
+                            class="cursor-pointer inline-flex items-center justify-center px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition">
+                            <span>{{ isUploading ? 'Đang tải lên...' : 'Chọn tệp' }}</span>
+                            <input type="file" class="hidden" accept="image/*,.pdf,.doc,.docx" :disabled="isUploading"
+                                @change="onFileChange" />
+                        </label>
+                        <span v-if="selectedFileName" class="text-xs text-gray-500 truncate max-w-[200px]">
+                            {{ selectedFileName }}
+                        </span>
+                    </div>
+                </div>
+            </form>
+        </template>
+    </Dialog>
+
+    <Dialog v-model="openDelete" :options="{
+        title: 'Xác nhận xóa bản ghi ?',
+        message: 'This will permanently remove the project. This action cannot be undone.',
+        size: 'md',
+        actions: [
+            { label: 'Hủy' },
+            {
+                label: 'Xóa',
+                variant: 'solid',
+                theme: 'red',
+                onClick: handleDelete,
+            },
+        ],
+    }" />
 
 </template>

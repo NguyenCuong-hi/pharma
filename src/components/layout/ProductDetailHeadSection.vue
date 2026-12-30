@@ -43,7 +43,7 @@ const images = computed(() => {
   return props.product.image ? [props.product.image] : [];
 });
 
-const displayedThumbnails = computed(() => images.value.slice(0, 4));
+const displayedThumbnails = computed<string>(() => images.value.slice(0, 4));
 
 const activeImage = computed(() => images.value[activeIndex.value] || '');
 
@@ -84,16 +84,16 @@ const handleAddToCart = () => {
     quantity: quantity.value,
   });
 };
+
 </script>
 
 <template>
   <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6">
-    <!-- Bố cục 2 cột (Trái: Hình ảnh | Phải: Thông tin & Mua hàng) -->
+
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
       
-      <!-- ================= CỘT TRÁI: GALLERY ẢNH & CAM KẾT ================= -->
       <div class="lg:col-span-5 flex flex-col">
-        <!-- Ảnh chính -->
+
         <div class="relative border border-gray-100 rounded-xl overflow-hidden bg-white flex items-center justify-center aspect-square">
           <img
             :src="activeImage"
@@ -101,7 +101,6 @@ const handleAddToCart = () => {
             class="w-full h-full object-contain transition duration-300"
           />
 
-          <!-- Nút chuyển ảnh trái/phải -->
           <button
             v-if="images.length > 1"
             type="button"
@@ -120,7 +119,7 @@ const handleAddToCart = () => {
           </button>
         </div>
 
-        <!-- Danh sách ảnh thu nhỏ (Thumbnails) -->
+
         <div class="grid grid-cols-5 gap-2 mt-3">
           <button
             v-for="(img, index) in displayedThumbnails"
@@ -133,7 +132,7 @@ const handleAddToCart = () => {
             <img :src="img" :alt="`${product.name} ${index + 1}`" class="w-full h-full object-contain" />
           </button>
 
-          <!-- Ô "Xem thêm ảnh" nếu có nhiều hơn 4 ảnh -->
+
           <button
             v-if="images.length > 4"
             type="button"
@@ -182,48 +181,48 @@ const handleAddToCart = () => {
       <div class="lg:col-span-7 flex flex-col">
         <!-- Xuất xứ & Thương hiệu -->
         <div class="flex flex-wrap items-center gap-2 text-xs md:text-sm mb-1.5">
-          <span v-if="product.origin" class="inline-flex items-center gap-1 bg-gray-100 px-2 py-0.5 rounded font-medium text-gray-700">
-            <span v-if="product.flag">{{ product.flag }}</span>
-            <span>{{ product.origin }}</span>
+          <span v-if="product.meta.origin" class="inline-flex items-center gap-1 bg-gray-100 px-2 py-0.5 rounded font-medium text-gray-700">
+            <span v-if="product.meta.flag">{{ product.meta.flag }}</span>
+            <span>{{ product.meta.origin }}</span>
           </span>
-          <span v-if="product.brand" class="text-gray-600">
+          <span v-if="product.meta.brand" class="text-gray-600">
             Thương hiệu:
-            <a href="#" @click.prevent="$emit('filter-brand', product.brand)" class="text-blue-600 font-medium hover:underline">
-              {{ product.brand }}
+            <a href="#" @click.prevent="$emit('filter-brand', product.meta.brand)" class="text-blue-600 font-medium hover:underline">
+              {{ product.meta.brand }}
             </a>
           </span>
         </div>
 
         <!-- Tên sản phẩm -->
         <h1 class="text-lg md:text-2xl font-bold text-gray-900 leading-snug">
-          {{ product.name }}
+          {{ product.postName }}
         </h1>
 
         <!-- Mã SP - Đánh giá - Bình luận -->
         <div class="flex flex-wrap items-center gap-2 text-xs md:text-sm text-gray-500 mt-2">
-          <span v-if="product.sku">{{ product.sku }}</span>
-          <span v-if="product.rating">•</span>
-          <span v-if="product.rating" class="inline-flex items-center gap-1 font-medium text-gray-800">
-            {{ product.rating }}
+          <span v-if="product.meta.sku">{{ product.sku }}</span>
+          <span v-if="product.meta.rating">•</span>
+          <span v-if="product.meta.rating" class="inline-flex items-center gap-1 font-medium text-gray-800">
+            {{ product.meta.rating }}
             <Star class="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
           </span>
-          <span v-if="product.reviewCount">•</span>
+          <span v-if="product.meta.reviewCount">•</span>
           <button
-            v-if="product.reviewCount"
+            v-if="product.meta.reviewCount"
             type="button"
             @click="$emit('scroll-to-reviews')"
             class="text-blue-600 hover:underline"
           >
-            {{ product.reviewCount }} đánh giá
+            {{ product.meta.reviewCount }} đánh giá
           </button>
-          <span v-if="product.commentCount">•</span>
+          <span v-if="product.meta.commentCount">•</span>
           <button
-            v-if="product.commentCount"
+            v-if="product.meta.commentCount"
             type="button"
             @click="$emit('scroll-to-comments')"
             class="text-blue-600 hover:underline"
           >
-            {{ product.commentCount }} bình luận
+            {{ product.meta.commentCount }} bình luận
           </button>
         </div>
 

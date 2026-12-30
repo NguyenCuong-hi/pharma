@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import AppTopBarHomePage from '../../components/layout/AppTopBarHomePage.vue'
 import AppFooter from '../../components/layout/AppFooter.vue'
 import ProductDetailHeadSection from '../../components/layout/ProductDetailHeadSection.vue'
@@ -10,6 +10,13 @@ import PurchaseBottomBar from '../../components/layout/PurchaseBottomBar.vue'
 import ProductDetailFaqSection from '../../components/layout/ProductDetailFaqSection.vue'
 import ProductDetailReviewSection from '../../components/layout/ProductDetailReviewSection.vue'
 import ProductDetailQASection from '../../components/layout/ProductDetailQ&ASection.vue'
+import productApi from '@/services/productApi'
+import { toast } from 'frappe-ui'
+import { formatDisplayDate } from '@/utils/dateUtils'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+const postName = computed(() => route.params.postName as string)
 
 // --- DỮ LIỆU MOCKUP CHO TRANG CHI TIẾT SẢN PHẨM ---
 const breadcrumbs = ref([
@@ -19,13 +26,46 @@ const breadcrumbs = ref([
   { label: 'Vitamin tổng hợp', to: '/vitamin-tong-hop' },
 ])
 
+interface PostData {
+  id?: number | null;
+  postId?: number;
+  postTitle?: string,
+  postName?: string,
+  postAuthor?: string,
+  postDate?: string,
+  postExcerpt?: string,
+  postContent?: string,
+  image?: string,
+  meta?: MetaData
+}
+
+interface MetaData {
+  id?: number | null;
+  sku?: string ,
+  origin: string,
+  flag: string,
+  brand: string,
+  rating: string,
+  reviewCount: string,
+  commentCount: string,
+  salePrice: string,
+  originalPrice: string,
+  unit: string,
+  images: string[],
+  officialName: string,
+  registrationNumber: string,
+  ingredients: string
+}
+
+const isLoading = ref(false)
+
 const productDetail = ref({
   id: '00345416',
   sku: '00345416',
   origin: 'Hoa Kỳ',
   flag: '🇺🇸',
   brand: 'Lab Well',
-  name: 'Viên uống bổ sung vitamin và khoáng chất cho cơ thể Multi Vitas Lab Well (60 viên)',
+  postTitle: 'Viên uống bổ sung vitamin và khoáng chất cho cơ thể Multi Vitas Lab Well (60 viên)',
   rating: 4.9,
   reviewCount: 107,
   commentCount: 1126,
@@ -44,7 +84,7 @@ const productDetail = ref({
     'https://cdn.nhathuoclongchau.com.vn/unsafe/640x0/filters:quality(90):format(webp)/vien_uong_bo_sung_vitamin_va_khoang_chat_multi_vitas_60v_lab_well_00345416_6_27f4a3bec4.png',
     'https://cdn.nhathuoclongchau.com.vn/unsafe/640x0/filters:quality(90):format(webp)/vien_uong_bo_sung_vitamin_va_khoang_chat_multi_vitas_60v_lab_well_00345416_2_2fb0413283.png',
   ],
-  shortDescription:
+  postExcerpt:
     'Multi Vitas bổ sung vitamin và khoáng chất thiết yếu cho cơ thể, giúp nâng cao sức đề kháng, tăng cường sức khỏe.',
   officialName: 'LAB WELL MULTI',
   registrationNumber: '1089/2023/ĐKSP',
@@ -68,6 +108,54 @@ const handleFindPharmacy = (product) => {
 const handleOpenGallery = (images) => {
   console.log('Mở popup xem toàn bộ ảnh:', images.length)
 }
+
+
+async function fetchArticleById(productName: any) {
+  try {
+    if (isLoading.value === true) {
+      toast.error('Đang xử lý, vui lòng chờ.')
+    }
+
+    const data: any = await productApi.getByProductName(productName);
+
+    productDetail.value = {
+      ...data,
+      postDate: formatDisplayDate(data.postDate),
+      postAuthor: data.postAuthor ? data.postAuthor : 'Người kiểm duyệt'
+    }
+
+
+  } catch (error) {
+    console.error('Failed to fetch data:', error)
+  }
+  finally {
+    isLoading.value === false
+  }
+}
+
+async function fetchDataTopRefProduct() {
+  try {
+    if (isLoading.value === true) {
+      toast.error('Đang xử lý, vui lòng chờ.')
+    }
+
+    const data: any = await productApi.getTopRefProduct();
+
+  } catch (error) {
+    console.error('Failed to fetch data:', error)
+  }
+  finally {
+    isLoading.value === false
+  }
+}
+
+onMounted(() => {
+
+  if (postName.value) {
+    fetchArticleById(postName.value)
+    fetchDataTopRefProduct()
+  }
+})
 </script>
 
 <template>

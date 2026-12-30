@@ -7,16 +7,26 @@ export interface ArticlePayload {
 }
 
 const articleApi = {
- create(body: ProductPayload) {
+  create(body: ProductPayload) {
     return axiosClient.post<ApiResponse>('/api/v1/post/create', body)
   },
 
-  searchPage(searchDto: SearchPayload){
-    return axiosClient.get<ApiResponse>('/api/v1/post/page', {params: searchDto})
+  searchPage(searchDto: SearchPayload) {
+    return axiosClient.get<ApiResponse>('/api/v1/post/page', {
+      params: searchDto,
+    })
   },
 
-  getById(id:number){
-    return axiosClient.get<ApiResponse>(`/api/v1/post/${id}`);
+  getTopArticle(searchDto?: any) {
+    return axiosClient.get<ApiResponse>('/api/v1/post/top')
+  },
+
+  getById(id: number) {
+    return axiosClient.get<ApiResponse>(`/api/v1/post/${id}`)
+  },
+
+  getByPostName(postName: string) {
+    return axiosClient.get<ApiResponse>(`/api/v1/post/post-name/${postName}`)
   },
 
   deleteIds(ids: (string | number)[]) {
