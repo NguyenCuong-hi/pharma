@@ -15,7 +15,7 @@ const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/san-pham/chi-tiet',
+    path: '/san-pham/:productName',
     name: 'detail',
     component: () => import('@/pages/public/ProductDetails.vue'),
   },
@@ -26,11 +26,6 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/public/ArticlePage.vue'),
   },
 
-  {
-    path: '/bai-viet/chi-tiet',
-    name: 'article-detail',
-    component: () => import('@/pages/public/ArticleDetailPage.vue'),
-  },
   {
     path: '/bai-viet/:postName',
     name: 'article-detail-post-name',

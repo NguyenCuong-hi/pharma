@@ -45,7 +45,7 @@ async function fetchData() {
         const body: SearchPayload = {
             keyword: keyword.value || null,
             pageIndex: 1,
-            pageSize: 20,
+            pageSize: 1000,
             taxonomy: 'product'
         }
         const data : any = await productApi.searchPage(body);

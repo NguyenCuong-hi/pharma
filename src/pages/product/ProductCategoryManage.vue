@@ -96,7 +96,7 @@ async function fetchData() {
         const body: SearchPayload = {
             keyword: keyword.value || null,
             pageIndex: 1,
-            pageSize: 20,
+            pageSize: 1000,
             taxonomy: 'product'
         }
 
@@ -151,6 +151,7 @@ async function getById() {
         form.value.taxonomy = res.taxonomy;
         form.value.description = res.description;
         form.value.termGroup = res.termGroup;
+        form.value.parent = res.parentId
     } catch (e) {
         console.error(e)
         toast.error('Không thể tải dữ liệu, vui lòng thử lại.')
